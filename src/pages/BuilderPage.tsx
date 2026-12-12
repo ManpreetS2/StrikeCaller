@@ -188,13 +188,13 @@ export function BuilderPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header className="flex flex-wrap items-start gap-4">
         <div className="icon-well" aria-hidden>
           <SportVisual art={activeArt} size="md" />
         </div>
         <div>
-          <h1 className="display text-5xl">Custom Combo Builder</h1>
+          <h1 className="display text-3xl sm:text-5xl">Custom Combo Builder</h1>
           <p className="mt-2 max-w-2xl text-[var(--text-muted)]">
             Tap techniques into a sequence (max {MAX_COMBO_LENGTH}). Invalid transitions are explained before you can
             save. Building for {martialArtLabel(activeArt)}.
@@ -253,7 +253,7 @@ export function BuilderPage() {
               <li key={`${id}-${index}`} className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="btn !min-h-10"
+                  className="btn"
                   onClick={() => setSequence((prev) => prev.filter((_, i) => i !== index))}
                   aria-label={`Remove ${name}`}
                 >
@@ -286,14 +286,29 @@ export function BuilderPage() {
       </section>
 
       <div role="tablist" aria-label="Technique categories" className="flex flex-wrap gap-2">
-        {categories.map((cat) => (
+        {categories.map((cat, index) => (
           <button
             key={cat}
             type="button"
             role="tab"
+            id={`builder-tab-${cat}`}
             aria-selected={category === cat}
+            aria-controls="builder-tabpanel"
+            tabIndex={category === cat ? 0 : -1}
             className={`btn ${category === cat ? 'btn-primary' : ''}`}
             onClick={() => setCategory(cat)}
+            onKeyDown={(e) => {
+              let nextIndex: number | null = null
+              if (e.key === 'ArrowRight') nextIndex = (index + 1) % categories.length
+              else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + categories.length) % categories.length
+              else if (e.key === 'Home') nextIndex = 0
+              else if (e.key === 'End') nextIndex = categories.length - 1
+              if (nextIndex === null) return
+              e.preventDefault()
+              const nextCat = categories[nextIndex]!
+              setCategory(nextCat)
+              document.getElementById(`builder-tab-${nextCat}`)?.focus()
+            }}
           >
             <span className="mr-2 inline-flex" aria-hidden>
               <CategoryVisual category={cat} size={22} />
@@ -303,7 +318,13 @@ export function BuilderPage() {
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="tabpanel"
+        id="builder-tabpanel"
+        aria-labelledby={`builder-tab-${category}`}
+        tabIndex={0}
+        className="flex flex-wrap gap-2"
+      >
         {palette.map((tech) => (
           <button
             key={tech.id}

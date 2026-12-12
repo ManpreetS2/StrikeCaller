@@ -24,7 +24,7 @@ export function MorePage() {
     <div className="space-y-8">
       <header>
         <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--accent-2-text)]">Tools</p>
-        <h1 className="display mt-1 text-5xl">More</h1>
+        <h1 className="display mt-1 text-3xl sm:text-5xl">More</h1>
         <p className="mt-2 max-w-xl text-[var(--text-muted)]">
           Daily, Builder, Stats, and Settings stay here so training stays one tap away.
         </p>

@@ -52,14 +52,14 @@ const CallPanel = memo(function CallPanel({
   speechSupported: boolean
 }) {
   return (
-    <div
-      className={`session-call panel relative ${flash ? 'call-impact-flash' : ''}`}
-      aria-live="assertive"
-      aria-atomic="true"
-    >
+    <div className={`session-call panel relative ${flash ? 'call-impact-flash' : ''}`}>
       <div className={`call-impact ${flash ? 'call-impact-flash' : ''}`} aria-hidden />
       <p className="session-call-eyebrow">Current call</p>
-      <p className={`session-call-text ${largeText ? 'session-call-text-lg' : ''}`}>
+      <p
+        className={`session-call-text ${largeText ? 'session-call-text-lg' : ''}`}
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {captionsEnabled !== false ? caption || '—' : '·'}
       </p>
       {showNext && nextLabel ? <p className="session-call-next">Next: {nextLabel}</p> : null}
@@ -466,7 +466,7 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
           This browser may not keep the screen awake. Lock orientation and keep the screen on if needed.{' '}
           <button
             type="button"
-            className="btn btn-ghost !min-h-9 !px-2"
+            className="btn btn-ghost !px-2"
             onClick={() => {
               updatePreferences({ wakeLockNoticeDismissed: true })
               setShowWakeTip(false)

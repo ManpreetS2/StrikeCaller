@@ -70,7 +70,7 @@ export function AppLayout() {
               <button
                 key={id}
                 type="button"
-                className={`btn !min-h-9 !rounded-full !px-2.5 !py-1.5 ${
+                className={`btn !rounded-full !px-2.5 !py-1.5 ${
                   preferences.theme === id ? 'chip-active !border-[var(--accent)]' : 'btn-ghost !border-transparent'
                 }`}
                 aria-pressed={preferences.theme === id}
@@ -103,7 +103,7 @@ export function AppLayout() {
             </div>
             <button
               type="button"
-              className="btn btn-ghost !min-h-9 shrink-0 !px-2 !py-1"
+              className="btn btn-ghost shrink-0 !px-2 !py-1"
               onClick={dismissStorageIssue}
               aria-label="Dismiss storage warning"
             >

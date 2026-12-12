@@ -1,4 +1,14 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, Sparkles, AlertTriangle, ChevronDown } from 'lucide-react'
 import { useApp } from '../context/useApp'
@@ -279,7 +289,7 @@ export function TrainPage() {
   return (
     <div className="train-page space-y-6">
       <header>
-        <h1 className="display text-5xl">Customize Workout</h1>
+        <h1 className="display text-3xl sm:text-5xl">Customize Workout</h1>
         <p className="mt-2 max-w-2xl text-[var(--text-muted)]">
           Choose your sport and mode. Advanced options stay collapsed until you need them.
         </p>
@@ -289,7 +299,11 @@ export function TrainPage() {
         <h2 id="art-heading" className="mb-3 text-xl font-semibold">
           Martial art
         </h2>
-        <div className="train-sport-grid grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Martial art">
+        <div
+          className="train-sport-grid grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 sm:gap-3"
+          role="radiogroup"
+          aria-label="Martial art"
+        >
           {(
             [
               { id: 'muay-thai' as const, title: 'Muay Thai', body: '125 combos' },
@@ -553,11 +567,11 @@ export function TrainPage() {
                 </div>
                 {usesKicks && (
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    <label className="flex items-center gap-3">
+                    <label className="flex min-h-11 items-center gap-3">
                       <input type="checkbox" checked={includeKnees} onChange={(e) => setIncludeKnees(e.target.checked)} />
                       Include knees
                     </label>
-                    <label className="flex items-center gap-3">
+                    <label className="flex min-h-11 items-center gap-3">
                       <input
                         type="checkbox"
                         checked={includeElbows}
@@ -565,7 +579,7 @@ export function TrainPage() {
                       />
                       Include elbows
                     </label>
-                    <label className="flex items-center gap-3">
+                    <label className="flex min-h-11 items-center gap-3">
                       <input
                         type="checkbox"
                         checked={includeHeadKicks}
@@ -574,7 +588,7 @@ export function TrainPage() {
                       Include head kicks
                     </label>
                     {usesClinch && (
-                      <label className="flex items-center gap-3">
+                      <label className="flex min-h-11 items-center gap-3">
                         <input
                           type="checkbox"
                           checked={includeClinch}
@@ -595,7 +609,7 @@ export function TrainPage() {
                 onToggle={() => setOpenAudio((v) => !v)}
               >
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input
                       type="checkbox"
                       checked={spokenCallsEnabled}
@@ -603,7 +617,7 @@ export function TrainPage() {
                     />
                     Spoken calls enabled
                   </label>
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input
                       type="checkbox"
                       checked={captionsEnabled}
@@ -611,19 +625,19 @@ export function TrainPage() {
                     />
                     Captions enabled
                   </label>
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input type="checkbox" checked={bellsEnabled} onChange={(e) => setBellsEnabled(e.target.checked)} />
                     Round bells
                   </label>
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input type="checkbox" checked={tonesEnabled} onChange={(e) => setTonesEnabled(e.target.checked)} />
                     Countdown tones
                   </label>
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input type="checkbox" checked={volumeOn} onChange={(e) => setVolumeOn(e.target.checked)} />
                     Volume on
                   </label>
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input
                       type="checkbox"
                       checked={vibrationEnabled}
@@ -634,7 +648,7 @@ export function TrainPage() {
                 </div>
                 <div className="mt-4 rounded-lg border border-[var(--border)] p-3">
                   <p className="mb-2 text-sm font-semibold">Advanced Audio</p>
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input
                       type="checkbox"
                       checked={musicFriendly}
@@ -652,11 +666,11 @@ export function TrainPage() {
                 onToggle={() => setOpenDisplay((v) => !v)}
               >
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input type="checkbox" checked={minimalMode} onChange={(e) => setMinimalMode(e.target.checked)} />
                     Minimal mode
                   </label>
-                  <label className="flex items-center gap-3">
+                  <label className="flex min-h-11 items-center gap-3">
                     <input type="checkbox" checked={largeText} onChange={(e) => setLargeText(e.target.checked)} />
                     Large text
                   </label>
@@ -821,10 +835,26 @@ function Collapsible({
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  const generatedId = useId().replace(/:/g, '')
+  const onlyChild = Children.count(children) === 1 ? Children.only(children) : null
+  const isControl =
+    isValidElement(onlyChild) &&
+    (onlyChild.type === 'input' || onlyChild.type === 'select' || onlyChild.type === 'textarea')
+  const controlId = isControl
+    ? ((onlyChild as ReactElement<{ id?: string }>).props.id ?? generatedId)
+    : undefined
+  const control =
+    controlId && isValidElement(onlyChild)
+      ? cloneElement(onlyChild as ReactElement<{ id?: string }>, { id: controlId })
+      : children
   return (
     <div className="field">
-      <label>{label}</label>
-      {children}
+      {controlId ? (
+        <label htmlFor={controlId}>{label}</label>
+      ) : (
+        <span className="text-[0.85rem] font-medium text-[var(--text-muted)]">{label}</span>
+      )}
+      {control}
       {hint ? <p className="mt-1 text-xs text-[var(--text-dim)]">{hint}</p> : null}
     </div>
   )

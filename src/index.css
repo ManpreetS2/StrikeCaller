@@ -12,7 +12,7 @@
   --border-strong: #3d3d4a;
   --text: #f4f4f5;
   --text-muted: #a1a1aa;
-  --text-dim: #71717a;
+  --text-dim: #8b8b94;
   --accent: #e11d48;
   --accent-soft: rgba(225, 29, 72, 0.16);
   --accent-text: #fb7185;
@@ -40,7 +40,7 @@
   --border-strong: #b7aa9a;
   --text: #1c1917;
   --text-muted: #57534e;
-  --text-dim: #78716c;
+  --text-dim: #655f58;
   --accent: #be123c;
   --accent-soft: rgba(190, 18, 60, 0.12);
   --accent-text: #9f1239;
@@ -254,6 +254,7 @@ textarea {
 .chip {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.35rem;
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
@@ -610,6 +611,17 @@ textarea {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="light"] .home-hero {
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(37, 99, 235, 0.12), transparent 55%),
+    radial-gradient(80% 90% at 0% 110%, rgba(190, 18, 60, 0.12), transparent 52%),
+    linear-gradient(165deg, #fffdf8 0%, #ece7df 100%);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 24px 60px rgba(28, 25, 23, 0.12);
 }
 
 .home-hero-cta {

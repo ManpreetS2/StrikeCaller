@@ -96,7 +96,7 @@ export function SummaryPage() {
   if (view.kind === 'loading') {
     return (
       <div className="space-y-4">
-        <h1 className="display text-5xl">Summary</h1>
+        <h1 className="display text-3xl sm:text-5xl">Summary</h1>
         <p className="text-[var(--text-muted)]" role="status">
           Loading workout summary…
         </p>
@@ -107,7 +107,7 @@ export function SummaryPage() {
   if (view.kind === 'not-found') {
     return (
       <div className="space-y-4">
-        <h1 className="display text-5xl">Workout summary not found.</h1>
+        <h1 className="display text-3xl sm:text-5xl">Workout summary not found.</h1>
         <p className="text-[var(--text-muted)]">
           This workout is not available. It may not have been saved, or it may have been removed.
         </p>
@@ -129,7 +129,7 @@ export function SummaryPage() {
   if (view.kind === 'unavailable') {
     return (
       <div className="space-y-4">
-        <h1 className="display text-5xl">Training history unavailable</h1>
+        <h1 className="display text-3xl sm:text-5xl">Training history unavailable</h1>
         <p className="text-[var(--text-muted)]">
           StrikeCaller can’t access saved workout history right now. Your workout may still be available when storage access is restored.
         </p>
@@ -170,7 +170,7 @@ export function SummaryPage() {
         <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent-text)]">
           {summary.cancelled ? 'Session ended early' : 'Session complete'}
         </p>
-        <h1 className="display mt-2 text-5xl">Summary</h1>
+        <h1 className="display mt-2 text-3xl sm:text-5xl">Summary</h1>
         <p className="mt-2 text-[var(--text-muted)]">
           StrikeCaller tracks what was called — not technique quality, power, speed, accuracy, or calories.
         </p>
