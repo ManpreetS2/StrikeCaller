@@ -45,6 +45,26 @@ export function MorePage() {
           </Link>
         ))}
       </section>
+
+      <section aria-label="Design preview">
+        <Link
+          to="/preview-concept"
+          className="interactive-card panel flex items-center justify-between gap-3 border-[var(--accent)]/40 p-4 no-underline"
+        >
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]">
+              UI/UX Concept Candidate
+            </p>
+            <h2 className="mt-1 text-base font-semibold text-[var(--text)]">
+              Ringside Broadcast Preview
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--text-muted)]">
+              Isolated owner-review prototype across 5 core screens (dark &amp; light).
+            </p>
+          </div>
+          <span className="btn btn-secondary shrink-0">Open Preview</span>
+        </Link>
+      </section>
     </div>
   )
 }

@@ -22,7 +22,7 @@ const themes: { id: ThemePreference; label: string; icon: typeof Moon }[] = [
   { id: 'system', label: 'System', icon: Monitor },
 ]
 
-const MORE_ROUTES = ['/more', '/daily', '/builder', '/settings', '/learn', '/demo', '/onboarding'] as const
+const MORE_ROUTES = ['/more', '/daily', '/builder', '/settings', '/learn', '/demo', '/onboarding', '/preview-concept'] as const
 
 function isMoreRoute(pathname: string): boolean {
   return MORE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
