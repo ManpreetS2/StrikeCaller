@@ -3,533 +3,753 @@ import { Link } from 'react-router-dom'
 import {
   Activity,
   ArrowLeft,
-  BarChart3,
-  Clock,
-  Dumbbell,
   Flame,
-  Layers,
   Pause,
   Play,
   Radio,
-  Shield,
+  RotateCcw,
+  ShieldCheck,
   SkipForward,
   SlidersHorizontal,
-  Sparkles,
   Square,
   Volume2,
+  Zap,
 } from 'lucide-react'
 import { getComboStats } from '../data/combos'
 import { useApp } from '../context/useApp'
 import { martialArtLabel } from '../utils/martialArt'
 import type { MartialArt } from '../types'
 
-type ConceptScreenId = 'home' | 'train' | 'session' | 'stats' | 'builder'
+type ConceptId = 'chrono' | 'editorial' | 'kinetic'
+type ConceptView = 'hud' | 'home' | 'stats'
 
-const SCREENS: { id: ConceptScreenId; label: string; badge: string }[] = [
-  { id: 'home', label: '1. Home Lobby', badge: 'FIGHT CARD' },
-  { id: 'train', label: '2. Train Setup', badge: 'CAMP CONFIG' },
-  { id: 'session', label: '3. Active Session', badge: 'CORNER HUD' },
-  { id: 'stats', label: '4. Progress Stats', badge: 'TELEMETRY' },
-  { id: 'builder', label: '5. Combo Builder', badge: 'SEQUENCE LAB' },
+const CONCEPTS: { id: ConceptId; label: string; tagline: string }[] = [
+  {
+    id: 'chrono',
+    label: 'Concept 1 · Tactical Chrono',
+    tagline: 'Hardware interval instrument · exposed grid, segmented round LEDs, amber tabular stopwatch',
+  },
+  {
+    id: 'editorial',
+    label: 'Concept 2 · Corner Nights',
+    tagline: 'Editorial fight-card typography · towering headline combos, rule dividers, broadcast cue ribbon',
+  },
+  {
+    id: 'kinetic',
+    label: 'Concept 3 · Kinetic Flow',
+    tagline: 'Thumb-first mobile sanctuary · SVG cadence ring, calm phase contrast, 56px bottom transport',
+  },
 ]
 
-const SAMPLE_CALLS: Record<
+const VIEWS: { id: ConceptView; label: string }[] = [
+  { id: 'hud', label: 'Active Session HUD' },
+  { id: 'home', label: 'Home & Quick Start' },
+  { id: 'stats', label: 'Telemetry & Stats' },
+]
+
+const SPORT_SAMPLES: Record<
   MartialArt,
-  { code: string; call: string; detail: string; next: string }
+  {
+    code: string
+    shortTokens: string[]
+    longTokens: string[]
+    cue: string
+    next: string
+    tempo: string
+  }
 > = {
   'muay-thai': {
     code: 'MT-04',
-    call: 'JAB · CROSS · SWITCH KICK',
-    detail: 'Step left on entry, whip lead shin through the rib line, reset guard high.',
-    next: 'TEEP · CROSS · HOOK · LOW KICK',
+    shortTokens: ['Jab', 'Cross', 'Switch Kick'],
+    longTokens: ['Lead Teep', 'Jab', 'Cross', 'Lead Hook', 'Switch Body Kick', 'Shield Check', 'Pivot Left'],
+    cue: 'Step left on entry, whip lead shin through the rib line, reset guard high.',
+    next: 'Teep · Cross · Lead Hook · Low Kick',
+    tempo: '1.8s cadence · 160ms lead',
   },
   boxing: {
     code: 'BX-09',
-    call: 'DOUBLE JAB · CROSS · SLIP RIGHT · UPPERCUT',
-    detail: 'Snap the lead hand twice, slip outside the counter, drive rear uppercut.',
-    next: 'JAB · BODY HOOK · STEP ANGLE · CROSS',
+    shortTokens: ['Double Jab', 'Cross', 'Slip Right'],
+    longTokens: ['Jab', 'Jab', 'Cross', 'Slip Outside', 'Rear Uppercut', 'Lead Hook', 'Pivot Out'],
+    cue: 'Snap lead hand twice, slip outside counter, drive rear uppercut upward.',
+    next: 'Jab · Body Hook · Angle Out · Cross',
+    tempo: '1.5s cadence · 140ms lead',
   },
   'mma-striking': {
     code: 'MM-07',
-    call: 'LEVEL FEINT · OVERHAND · KNEE · CHECK',
-    detail: 'Show shot threat high, angle off cage centerline, exit behind high forearm.',
-    next: 'CALF KICK · JAB · CROSS · SPRAWL RESET',
+    shortTokens: ['Feint', 'Overhand', 'Knee'],
+    longTokens: ['Level Feint', 'Overhand Right', 'Collar Knee', 'Elbow Exit', 'Shield Check', 'Circle Out', 'Sprawl'],
+    cue: 'Show level threat high, angle off fence centerline, exit behind high forearm.',
+    next: 'Calf Kick · Jab · Cross · Sprawl',
+    tempo: '1.7s cadence · 150ms lead',
   },
 }
 
-const BUILDER_GROUPS = [
-  {
-    id: 'punches',
-    label: 'Punches',
-    tokens: ['Jab (1)', 'Cross (2)', 'Lead Hook (3)', 'Rear Uppercut (6)', 'Overhand'],
-  },
-  {
-    id: 'kicks',
-    label: 'Kicks & Knees',
-    tokens: ['Switch Kick', 'Low Kick', 'Front Teep', 'Step-In Knee', 'Check'],
-  },
-  {
-    id: 'defense',
-    label: 'Defense & Angles',
-    tokens: ['Slip Left', 'Slip Right', 'Roll Under', 'Pivot Out', 'L-Step Reset'],
-  },
-] as const
-
 /**
- * Isolated owner-review UI/UX concept prototype ("Ringside Broadcast").
- * Uses static/read-only illustrative data so core engines, timers, speech, and storage remain untouched.
+ * Isolated multi-concept design review studio (/preview-concept).
+ * Demonstrates three genuinely distinct visual/interaction architectures using static read-only data
+ * while preserving the working training engine, routes, speech synthesis, timers, and storage.
  */
 export function PreviewConceptPage() {
   const { preferences } = useApp()
   const stats = getComboStats()
-  const [activeScreen, setActiveScreen] = useState<ConceptScreenId>('home')
-  const [previewSport, setPreviewSport] = useState<MartialArt>(preferences.martialArt)
-  const [selectedIntensity, setSelectedIntensity] = useState<'sharp' | 'championship' | 'burnout'>('championship')
-  const [sessionPaused, setSessionPaused] = useState(false)
-  const [builderTab, setBuilderTab] = useState<(typeof BUILDER_GROUPS)[number]['id']>('punches')
-  const [sequence, setSequence] = useState<string[]>(['Jab (1)', 'Cross (2)', 'Switch Kick'])
 
-  const sample = SAMPLE_CALLS[previewSport]
+  const [concept, setConcept] = useState<ConceptId>('chrono')
+  const [view, setView] = useState<ConceptView>('hud')
+  const [sport, setSport] = useState<MartialArt>(preferences.martialArt)
+  const [phase, setPhase] = useState<'work' | 'rest'>('work')
+  const [paused, setPaused] = useState(false)
+  const [stressLongCombo, setStressLongCombo] = useState(false)
 
-  const onScreenTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const sample = SPORT_SAMPLES[sport]
+  const activeTokens = stressLongCombo ? sample.longTokens : sample.shortTokens
+  const activeClock = phase === 'work' ? '01:42' : '00:28'
+
+  const cycleSport = () =>
+    setSport((prev) => (prev === 'muay-thai' ? 'boxing' : prev === 'boxing' ? 'mma-striking' : 'muay-thai'))
+
+  const handleTabKeys = <T extends string>(
+    e: KeyboardEvent<HTMLButtonElement>,
+    items: readonly { id: T }[],
+    index: number,
+    select: (id: T) => void,
+    idPrefix: string,
+  ) => {
     let next = -1
-    if (e.key === 'ArrowRight') next = (index + 1) % SCREENS.length
-    else if (e.key === 'ArrowLeft') next = (index - 1 + SCREENS.length) % SCREENS.length
+    if (e.key === 'ArrowRight') next = (index + 1) % items.length
+    else if (e.key === 'ArrowLeft') next = (index - 1 + items.length) % items.length
     else if (e.key === 'Home') next = 0
-    else if (e.key === 'End') next = SCREENS.length - 1
+    else if (e.key === 'End') next = items.length - 1
     if (next < 0) return
     e.preventDefault()
-    const id = SCREENS[next]!.id
-    setActiveScreen(id)
-    document.getElementById(`concept-tab-${id}`)?.focus()
+    const targetId = items[next]!.id
+    select(targetId)
+    document.getElementById(`${idPrefix}-${targetId}`)?.focus()
   }
 
-  const onBuilderTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let next = -1
-    if (e.key === 'ArrowRight') next = (index + 1) % BUILDER_GROUPS.length
-    else if (e.key === 'ArrowLeft') next = (index - 1 + BUILDER_GROUPS.length) % BUILDER_GROUPS.length
-    else if (e.key === 'Home') next = 0
-    else if (e.key === 'End') next = BUILDER_GROUPS.length - 1
-    if (next < 0) return
-    e.preventDefault()
-    const id = BUILDER_GROUPS[next]!.id
-    setBuilderTab(id)
-    document.getElementById(`concept-builder-tab-${id}`)?.focus()
-  }
-
-  const currentGroup = BUILDER_GROUPS.find((g) => g.id === builderTab) ?? BUILDER_GROUPS[0]
+  const activeConceptMeta = CONCEPTS.find((c) => c.id === concept) ?? CONCEPTS[0]!
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div className="panel flex flex-wrap items-center justify-between gap-3 border-[var(--accent)]/40 bg-[color-mix(in_srgb,var(--accent)_8%,var(--bg-panel))] p-4">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">
-              <Radio size={13} aria-hidden /> Ringside Broadcast Concept
-            </span>
-            <span className="text-xs font-medium text-[var(--text-dim)]">
-              Isolated UI/UX Preview · No side-effects on live workout state
-            </span>
+    <div className="mx-auto max-w-5xl space-y-5">
+      {/* Studio Controls Header */}
+      <header className="panel space-y-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]">
+              <Radio size={13} aria-hidden /> UI/UX Exploration Studio · 3 Distinct Concepts
+            </p>
+            <h1 className="display text-3xl sm:text-5xl">Design Concept Exploration</h1>
+            <p className="max-w-2xl text-sm text-[var(--text-muted)]">
+              Compare three architecturally distinct directions built for sweaty 1-handed mobile control, distance readability, zero timer jitter, and light/dark WCAG AA contrast. Core app routes remain untouched.
+            </p>
           </div>
-          <h1 className="display text-3xl sm:text-5xl">Design Concept Preview</h1>
-          <p className="max-w-2xl text-sm text-[var(--text-muted)]">
-            Representative desktop &amp; mobile screens exploring sharper telemetry typography, broadcast corner hierarchy, and zero-clutter round pacing in dark and light themes.
-          </p>
+          <Link to="/more" className="btn btn-secondary shrink-0">
+            <ArrowLeft size={16} aria-hidden /> Back to Tools
+          </Link>
         </div>
-        <Link to="/more" className="btn btn-secondary shrink-0">
-          <ArrowLeft size={16} aria-hidden /> Back to Tools
-        </Link>
-      </div>
 
-      <div
-        role="tablist"
-        aria-label="Concept preview screens"
-        className="flex flex-wrap gap-2"
-      >
-        {SCREENS.map((screen, idx) => {
-          const active = activeScreen === screen.id
-          return (
+        {/* Concept Architecture Tabs */}
+        <div role="tablist" aria-label="Visual concept directions" className="grid gap-2 sm:grid-cols-3">
+          {CONCEPTS.map((item, idx) => {
+            const selected = concept === item.id
+            return (
+              <button
+                key={item.id}
+                id={`studio-concept-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls="concept-stage"
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setConcept(item.id)}
+                onKeyDown={(e) => handleTabKeys(e, CONCEPTS, idx, setConcept, 'studio-concept')}
+                className={`interactive-card panel flex min-h-14 flex-col justify-between p-3 text-left ${
+                  selected ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : ''
+                }`}
+              >
+                <span className="text-sm font-semibold text-[var(--text)]">{item.label}</span>
+                <span className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">{item.tagline}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Screen View + Stress Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+          <div role="tablist" aria-label="Concept screen views" className="flex flex-wrap gap-1.5">
+            {VIEWS.map((v, idx) => {
+              const active = view === v.id
+              return (
+                <button
+                  key={v.id}
+                  id={`studio-view-${v.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls="concept-stage"
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => setView(v.id)}
+                  onKeyDown={(e) => handleTabKeys(e, VIEWS, idx, setView, 'studio-view')}
+                  className={`chip ${active ? 'chip-active' : ''}`}
+                >
+                  {v.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
-              key={screen.id}
-              id={`concept-tab-${screen.id}`}
               type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls="concept-preview-panel"
-              tabIndex={active ? 0 : -1}
-              onClick={() => setActiveScreen(screen.id)}
-              onKeyDown={(e) => onScreenTabKeyDown(e, idx)}
-              className={`btn ${active ? 'chip-active !border-[var(--accent)]' : 'btn-secondary'}`}
+              onClick={() => setPhase((p) => (p === 'work' ? 'rest' : 'work'))}
+              className="chip"
+              aria-pressed={phase === 'rest'}
             >
-              <span>{screen.label}</span>
+              Phase: {phase === 'work' ? 'Work' : 'Rest'}
             </button>
-          )
-        })}
-      </div>
-
-      <section
-        id="concept-preview-panel"
-        role="tabpanel"
-        aria-labelledby={`concept-tab-${activeScreen}`}
-        className="panel space-y-5 p-4 sm:p-6"
-      >
-        {activeScreen === 'home' && (
-          <div className="space-y-5">
-            <div className="home-hero rounded-xl p-5 sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-text)]">
-                  MAIN EVENT · {martialArtLabel(previewSport).toUpperCase()}
-                </span>
-                <span className="font-mono text-xs text-[var(--text-dim)]">
-                  {stats.total} LOCAL COMBOS READY
-                </span>
-              </div>
-              <h2 className="display mt-2 text-3xl sm:text-5xl">
-                {martialArtLabel(previewSport)} Fight Camp
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-[var(--text-muted)]">
-                Adaptive spoken cue pacing, crisp work-rest bell cadence, and instant combo recall without touching the screen between rounds.
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Preview martial art">
-                {(['muay-thai', 'boxing', 'mma-striking'] as const).map((sport) => (
-                  <button
-                    key={sport}
-                    type="button"
-                    onClick={() => setPreviewSport(sport)}
-                    className={`chip ${previewSport === sport ? 'chip-active' : ''}`}
-                    aria-pressed={previewSport === sport}
-                  >
-                    {martialArtLabel(sport)}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setActiveScreen('session')}
-                  className="btn btn-primary"
-                >
-                  <Play size={16} aria-hidden /> Preview Active Round HUD
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveScreen('train')}
-                  className="btn btn-secondary"
-                >
-                  <SlidersHorizontal size={16} aria-hidden /> Configure Bout
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="panel-elevated rounded-lg p-4">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-dim)]">
-                  FEATURED CALL
-                </p>
-                <p className="mt-1 font-semibold text-[var(--text)]">{sample.call}</p>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">{sample.detail}</p>
-              </div>
-              <div className="panel-elevated rounded-lg p-4">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-dim)]">
-                  CORNER CADENCE
-                </p>
-                <p className="mt-1 flex items-center gap-2 font-semibold text-[var(--text)]">
-                  <Clock size={16} className="text-[var(--accent-2-text)]" aria-hidden /> 5 × 3:00 min rounds
-                </p>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
-                  45s active rest · 150ms early cue lead
-                </p>
-              </div>
-              <div className="panel-elevated rounded-lg p-4">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-dim)]">
-                  VOICE TELEMETRY
-                </p>
-                <p className="mt-1 flex items-center gap-2 font-semibold text-[var(--text)]">
-                  <Volume2 size={16} className="text-[var(--success)]" aria-hidden /> Local WebSpeech Ready
-                </p>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
-                  Offline-first · zero audio uploads
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeScreen === 'train' && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-2-text)]">
-                  SCREEN 2 · BOUT SETUP
-                </p>
-                <h2 className="display text-2xl sm:text-4xl">Ringside Camp Configuration</h2>
-              </div>
-              <span className="rounded-md bg-[var(--bg-elevated)] px-3 py-1.5 font-mono text-xs text-[var(--text-muted)]">
-                PRESET: {selectedIntensity.toUpperCase()}
-              </span>
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-3">
-              {(
-                [
-                  {
-                    id: 'sharp',
-                    title: 'Technical Crisp',
-                    meta: '3 × 2:00 · 3.2s intervals',
-                    desc: 'Clean footwork exits and textbook defensive shells.',
-                  },
-                  {
-                    id: 'championship',
-                    title: 'Championship Pace',
-                    meta: '5 × 3:00 · 2.1s intervals',
-                    desc: 'Variable 3–5 strike chains with reactive slips.',
-                  },
-                  {
-                    id: 'burnout',
-                    title: 'Volume Surge',
-                    meta: '6 × 2:00 · 1.5s intervals',
-                    desc: 'High-output pressure chains for conditioning blocks.',
-                  },
-                ] as const
-              ).map((tier) => (
-                <button
-                  key={tier.id}
-                  type="button"
-                  onClick={() => setSelectedIntensity(tier.id)}
-                  aria-pressed={selectedIntensity === tier.id}
-                  className={`interactive-card panel min-h-28 p-4 text-left ${
-                    selectedIntensity === tier.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : ''
-                  }`}
-                >
-                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-2-text)]">
-                    {tier.meta}
-                  </span>
-                  <span className="mt-1 block text-lg font-semibold text-[var(--text)]">{tier.title}</span>
-                  <span className="mt-1 block text-sm text-[var(--text-muted)]">{tier.desc}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="panel-elevated flex flex-wrap items-center justify-between gap-3 rounded-lg p-4">
-              <div className="flex items-center gap-3">
-                <Dumbbell size={20} className="text-[var(--accent-text)]" aria-hidden />
-                <div>
-                  <p className="font-semibold text-[var(--text)]">Sticky Corner Summary</p>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {martialArtLabel(previewSport)} · Stance: Orthodox · Defensive counters enabled
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveScreen('session')}
-                className="btn btn-primary"
-              >
-                <Sparkles size={16} aria-hidden /> Preview Round HUD
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeScreen === 'session' && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" aria-hidden />
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-text)]">
-                  ROUND 02 / 05 · WORK
-                </span>
-              </div>
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[var(--text)]">
-                01:42
-              </span>
-            </div>
-
-            <div className="home-hero rounded-xl p-6 text-center sm:p-8">
-              <p className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--text-dim)]">
-                CURRENT CALL · CODE {sample.code}
-              </p>
-              <p className="display mt-3 text-4xl leading-tight tracking-[0.04em] sm:text-6xl">
-                {sample.call}
-              </p>
-              <p className="mx-auto mt-3 max-w-lg text-sm text-[var(--text-muted)]">{sample.detail}</p>
-              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-panel)] px-3.5 py-1.5 text-xs text-[var(--text-muted)]">
-                <span className="font-mono uppercase text-[var(--accent-2-text)]">ON DECK</span>
-                <span>{sample.next}</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-3" role="toolbar" aria-label="Preview session transport">
-              <button
-                type="button"
-                onClick={() => setSessionPaused((p) => !p)}
-                className="btn btn-primary min-w-36"
-              >
-                {sessionPaused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-                {sessionPaused ? 'Resume' : 'Pause'}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setPreviewSport((prev) =>
-                    prev === 'muay-thai' ? 'boxing' : prev === 'boxing' ? 'mma-striking' : 'muay-thai',
-                  )
-                }
-                className="btn btn-secondary"
-              >
-                <SkipForward size={16} aria-hidden /> Cycle Sport Cue
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveScreen('stats')}
-                className="btn btn-ghost"
-              >
-                <Square size={16} aria-hidden /> End to Telemetry
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeScreen === 'stats' && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-2-text)]">
-                  SCREEN 4 · CORNER TELEMETRY
-                </p>
-                <h2 className="display text-2xl sm:text-4xl">Training Volume &amp; Cadence</h2>
-              </div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--success)]">
-                <Flame size={15} aria-hidden /> ILLUSTRATIVE SAMPLE
-              </span>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="panel-elevated rounded-lg p-4">
-                <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-dim)]">Weekly Minutes</p>
-                <p className="display mt-1 text-3xl tabular-nums">142 MIN</p>
-              </div>
-              <div className="panel-elevated rounded-lg p-4">
-                <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-dim)]">Rounds Completed</p>
-                <p className="display mt-1 text-3xl tabular-nums">38 ROUNDS</p>
-              </div>
-              <div className="panel-elevated rounded-lg p-4">
-                <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-dim)]">Top Called Lead</p>
-                <p className="display mt-1 text-3xl">SWITCH KICK</p>
-              </div>
-            </div>
-
-            <div className="space-y-2.5">
-              {[
-                { label: 'Muay Thai', pct: 52, mins: '74m' },
-                { label: 'Boxing', pct: 31, mins: '44m' },
-                { label: 'MMA Striking', pct: 17, mins: '24m' },
-              ].map((row) => (
-                <div key={row.label} className="grid grid-cols-[minmax(4.5rem,7.5rem)_1fr_auto] items-center gap-3">
-                  <span className="min-w-0 text-sm text-[var(--text-muted)] [overflow-wrap:anywhere]">
-                    {row.label}
-                  </span>
-                  <div className="h-3 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--accent)]"
-                      style={{ width: `${row.pct}%` }}
-                    />
-                  </div>
-                  <span className="font-mono text-xs tabular-nums text-[var(--text-dim)]">
-                    {row.mins}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {activeScreen === 'builder' && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-2-text)]">
-                  SCREEN 5 · SEQUENCE LAB
-                </p>
-                <h2 className="display text-2xl sm:text-4xl">Tactical Combo Strip</h2>
-              </div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-dim)]">
-                <Layers size={15} aria-hidden /> {sequence.length} MOVES STAGED
-              </span>
-            </div>
-
-            <div className="panel-elevated flex flex-wrap items-center gap-2 rounded-lg p-3">
-              {sequence.map((step, i) => (
-                <button
-                  key={`${step}-${i}`}
-                  type="button"
-                  onClick={() => setSequence((prev) => prev.filter((_, idx) => idx !== i))}
-                  aria-label={`Remove ${step} at slot ${i + 1}`}
-                  className="chip chip-active"
-                >
-                  <span className="font-mono text-xs">{i + 1}.</span> {step} ×
-                </button>
-              ))}
-              {sequence.length === 0 && (
-                <span className="text-sm text-[var(--text-dim)]">Tap techniques below to stage a chain.</span>
-              )}
-            </div>
-
-            <div role="tablist" aria-label="Preview builder technique groups" className="flex flex-wrap gap-2">
-              {BUILDER_GROUPS.map((group, idx) => {
-                const active = builderTab === group.id
-                return (
-                  <button
-                    key={group.id}
-                    id={`concept-builder-tab-${group.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-controls="concept-builder-panel"
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => setBuilderTab(group.id)}
-                    onKeyDown={(e) => onBuilderTabKeyDown(e, idx)}
-                    className={`chip ${active ? 'chip-active' : ''}`}
-                  >
-                    {group.label}
-                  </button>
-                )
-              })}
-            </div>
-
-            <div
-              id="concept-builder-panel"
-              role="tabpanel"
-              aria-labelledby={`concept-builder-tab-${currentGroup.id}`}
-              className="flex flex-wrap gap-2"
+            <button
+              type="button"
+              onClick={() => setStressLongCombo((s) => !s)}
+              className={`chip ${stressLongCombo ? 'chip-active' : ''}`}
+              aria-pressed={stressLongCombo}
             >
-              {currentGroup.tokens.map((tok) => (
-                <button
-                  key={tok}
-                  type="button"
-                  onClick={() => setSequence((prev) => (prev.length < 7 ? [...prev, tok] : prev))}
-                  className="chip"
-                >
-                  + {tok}
-                </button>
-              ))}
-            </div>
+              {stressLongCombo ? '7-Strike Stress On' : '3-Strike Standard'}
+            </button>
           </div>
+        </div>
+      </header>
+
+      {/* Main Concept Viewport */}
+      <section
+        id="concept-stage"
+        role="tabpanel"
+        aria-labelledby={`studio-concept-${concept}`}
+        aria-description={activeConceptMeta.tagline}
+      >
+        {concept === 'chrono' && (
+          <ChronoStage
+            view={view}
+            sport={sport}
+            onCycleSport={cycleSport}
+            onSelectSport={setSport}
+            phase={phase}
+            paused={paused}
+            onTogglePause={() => setPaused((p) => !p)}
+            onTogglePhase={() => setPhase((p) => (p === 'work' ? 'rest' : 'work'))}
+            clock={activeClock}
+            sample={sample}
+            tokens={activeTokens}
+            totalCombos={stats.total}
+            onSwitchView={setView}
+          />
+        )}
+
+        {concept === 'editorial' && (
+          <EditorialStage
+            view={view}
+            sport={sport}
+            onCycleSport={cycleSport}
+            onSelectSport={setSport}
+            phase={phase}
+            paused={paused}
+            onTogglePause={() => setPaused((p) => !p)}
+            onTogglePhase={() => setPhase((p) => (p === 'work' ? 'rest' : 'work'))}
+            clock={activeClock}
+            sample={sample}
+            tokens={activeTokens}
+            totalCombos={stats.total}
+            onSwitchView={setView}
+          />
+        )}
+
+        {concept === 'kinetic' && (
+          <KineticStage
+            view={view}
+            sport={sport}
+            onCycleSport={cycleSport}
+            onSelectSport={setSport}
+            phase={phase}
+            paused={paused}
+            onTogglePause={() => setPaused((p) => !p)}
+            onTogglePhase={() => setPhase((p) => (p === 'work' ? 'rest' : 'work'))}
+            clock={activeClock}
+            sample={sample}
+            tokens={activeTokens}
+            totalCombos={stats.total}
+            onSwitchView={setView}
+          />
         )}
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-dim)]">
+      <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-dim)]">
         <span className="inline-flex items-center gap-1.5">
-          <Shield size={14} aria-hidden />
-          <Activity size={14} aria-hidden />
-          <BarChart3 size={14} aria-hidden /> Ringside Broadcast preview uses local theme tokens &amp; zero network calls.
+          <ShieldCheck size={14} aria-hidden /> Offline preview only · zero timers, storage, or audio mutated.
         </span>
         <Link to="/" className="underline underline-offset-2 hover:text-[var(--text)]">
           Return to live StrikeCaller app
         </Link>
+      </footer>
+    </div>
+  )
+}
+
+interface StageProps {
+  view: ConceptView
+  sport: MartialArt
+  onCycleSport: () => void
+  onSelectSport: (art: MartialArt) => void
+  phase: 'work' | 'rest'
+  paused: boolean
+  onTogglePause: () => void
+  onTogglePhase: () => void
+  clock: string
+  sample: (typeof SPORT_SAMPLES)[MartialArt]
+  tokens: string[]
+  totalCombos: number
+  onSwitchView: (v: ConceptView) => void
+}
+
+/* ============================================================================
+   CONCEPT 1: TACTICAL CHRONO (Hardware Interval Instrument)
+   ============================================================================ */
+function ChronoStage(p: StageProps) {
+  const segments = 12
+  const filled = p.phase === 'work' ? 8 : 3
+
+  return (
+    <div className="concept-chrono-frame overflow-hidden p-3 sm:p-5">
+      {/* Instrument Bezel Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-current/15 pb-3 font-mono text-xs uppercase tracking-[0.14em]">
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-block h-2.5 w-2.5 rounded-xs ${
+              p.paused ? 'bg-[var(--warning)]' : p.phase === 'work' ? 'bg-[var(--accent)]' : 'bg-[var(--accent-2)]'
+            }`}
+            aria-hidden
+          />
+          <span>UNIT SC-01 // {martialArtLabel(p.sport)}</span>
+        </div>
+        <span>
+          ROUND 02/05 · {p.paused ? 'HOLD' : p.phase.toUpperCase()} · {p.sample.tempo}
+        </span>
       </div>
+
+      {p.view === 'hud' && (
+        <div className="mt-3 space-y-3">
+          {/* Segmented LED Round Bar */}
+          <div className="grid grid-cols-12 gap-1" aria-label="Round interval progress bar">
+            {Array.from({ length: segments }).map((_, i) => (
+              <div
+                key={i}
+                className={`h-2.5 rounded-[1px] ${
+                  i < filled ? 'bg-[var(--warning)]' : 'bg-current/15'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-[1fr_1.4fr]">
+            {/* Left Hardware Dial Cell */}
+            <div className="concept-chrono-cell flex flex-col justify-between p-4 sm:p-5">
+              <div className="flex items-center justify-between font-mono text-xs uppercase opacity-75">
+                <span>REMAINING</span>
+                <span>CODE {p.sample.code}</span>
+              </div>
+              <p className="concept-chrono-clock my-3 text-6xl font-bold leading-none sm:text-7xl">
+                {p.clock}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={p.onTogglePhase}
+                  className="concept-tap-target border border-current/25 px-3 py-2 font-mono text-xs uppercase hover:bg-current/10"
+                >
+                  <RotateCcw size={13} className="mr-1.5 inline" aria-hidden />
+                  Flip {p.phase === 'work' ? 'Rest' : 'Work'}
+                </button>
+              </div>
+            </div>
+
+            {/* Right Spoken Call Matrix */}
+            <div className="concept-chrono-cell flex flex-col justify-between p-4 sm:p-5">
+              <div className="flex items-center justify-between font-mono text-xs uppercase opacity-75">
+                <span className="inline-flex items-center gap-1.5">
+                  <Volume2 size={14} aria-hidden /> ACTIVE CALL READOUT
+                </span>
+                <span>{p.tokens.length} STRIKES</span>
+              </div>
+
+              <div className="my-4">
+                <p className="display text-4xl leading-[1.06] tracking-[0.03em] sm:text-5xl">
+                  {p.tokens.join(' · ')}
+                </p>
+                <p className="mt-2 font-mono text-xs opacity-80">{p.sample.cue}</p>
+              </div>
+
+              <div className="border-t border-current/15 pt-2.5 font-mono text-xs uppercase opacity-75">
+                NEXT QUEUE: {p.sample.next}
+              </div>
+            </div>
+          </div>
+
+          {/* Hardware Keypad Dock */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1.6fr_1fr_auto]" role="toolbar" aria-label="Chrono transport controls">
+            <button
+              type="button"
+              onClick={p.onTogglePause}
+              className="concept-tap-target concept-cta-accent flex items-center justify-center gap-2 rounded-xs px-4 py-3 font-mono text-sm font-bold uppercase tracking-[0.12em]"
+            >
+              {p.paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
+              {p.paused ? 'Resume Bell' : 'Pause Bell'}
+            </button>
+            <button
+              type="button"
+              onClick={p.onCycleSport}
+              className="concept-tap-target concept-chrono-cell flex items-center justify-center gap-2 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.1em]"
+            >
+              <SkipForward size={16} aria-hidden /> Cycle Sport
+            </button>
+            <button
+              type="button"
+              onClick={() => p.onSwitchView('stats')}
+              className="concept-tap-target concept-chrono-cell flex items-center justify-center gap-2 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.1em]"
+            >
+              <Square size={15} aria-hidden /> End
+            </button>
+          </div>
+        </div>
+      )}
+
+      {p.view === 'home' && (
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className="concept-chrono-cell space-y-4 p-4">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] opacity-75">DISCIPLINE SELECTOR</p>
+            <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
+              {(['muay-thai', 'boxing', 'mma-striking'] as const).map((art) => (
+                <button
+                  key={art}
+                  type="button"
+                  onClick={() => p.onSelectSport(art)}
+                  aria-pressed={p.sport === art}
+                  className={`concept-tap-target border px-3 py-2 font-mono text-xs uppercase ${
+                    p.sport === art
+                      ? 'border-[var(--warning)] bg-[var(--warning)]/15 font-bold'
+                      : 'border-current/25'
+                  }`}
+                >
+                  {martialArtLabel(art)}
+                </button>
+              ))}
+            </div>
+            <p className="font-mono text-xs opacity-80">{p.totalCombos} deterministic local sequences armed.</p>
+          </div>
+          <div className="concept-chrono-cell flex flex-col justify-between gap-4 p-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.14em] opacity-75">ONE-TAP PROGRAM</p>
+              <h2 className="display mt-1 text-3xl sm:text-4xl">QUICK CAMP · 5 × 3:00</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => p.onSwitchView('hud')}
+              className="concept-tap-target concept-cta-accent flex items-center justify-center gap-2 rounded-xs px-4 py-3 font-mono text-sm font-bold uppercase"
+            >
+              <Play size={16} aria-hidden /> Launch Chrono HUD
+            </button>
+          </div>
+        </div>
+      )}
+
+      {p.view === 'stats' && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {[
+            { k: 'WEEKLY LOG', v: '142 MIN' },
+            { k: 'ROUNDS LOGGED', v: '38 RNDS' },
+            { k: 'CONSISTENCY', v: '94% PACE' },
+          ].map((stat) => (
+            <div key={stat.k} className="concept-chrono-cell p-4">
+              <p className="font-mono text-xs uppercase opacity-75">{stat.k}</p>
+              <p className="concept-chrono-clock mt-1 text-3xl font-bold">{stat.v}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ============================================================================
+   CONCEPT 2: CORNER NIGHTS (Editorial Fight-Card Typography)
+   ============================================================================ */
+function EditorialStage(p: StageProps) {
+  return (
+    <div className="concept-editorial-frame p-5 sm:p-7">
+      {/* Editorial Masthead Rule */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-current/20 pb-3">
+        <span className="font-mono text-xs font-semibold uppercase tracking-[0.24em] text-[var(--accent-text)]">
+          MAIN CARD · {martialArtLabel(p.sport).toUpperCase()}
+        </span>
+        <span className="font-mono text-sm font-semibold tabular-nums">
+          R2 / 05 · {p.clock}
+        </span>
+      </div>
+
+      {p.view === 'hud' && (
+        <div className="mt-5 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/45 bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">
+              <Flame size={13} aria-hidden /> {p.phase === 'work' ? 'WORK PHASE · LIVE CALL' : 'ACTIVE RECOVERY'}
+            </span>
+            <span className="font-mono text-xs opacity-70">SEQUENCE {p.sample.code}</span>
+          </div>
+
+          {/* Towering Monolithic Headline Combo */}
+          <div className="space-y-4">
+            <h2 className="display text-4xl leading-[0.98] tracking-[0.02em] sm:text-6xl">
+              {p.tokens.join(' · ')}
+            </h2>
+            <p className="max-w-xl text-sm opacity-80">{p.sample.cue}</p>
+
+            {/* Step Ticker Pills */}
+            <div className="flex flex-wrap gap-2 pt-1">
+              {p.tokens.map((tok, idx) => (
+                <span
+                  key={`${tok}-${idx}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-current/20 px-3 py-1.5 text-xs font-medium"
+                >
+                  <span className="font-mono text-[11px] font-bold text-[var(--accent-text)]">
+                    0{idx + 1}
+                  </span>
+                  {tok}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Editorial Transport Dock */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-current/15 pt-4">
+            <p className="text-xs opacity-75">
+              <span className="font-mono font-semibold uppercase text-[var(--accent-2-text)]">UP NEXT </span>
+              {p.sample.next}
+            </p>
+            <div className="flex flex-wrap gap-2" role="toolbar" aria-label="Editorial transport controls">
+              <button
+                type="button"
+                onClick={p.onTogglePause}
+                className="concept-tap-target concept-cta-accent rounded-full px-6 py-2.5 text-sm font-semibold"
+              >
+                {p.paused ? 'Resume' : 'Pause'}
+              </button>
+              <button
+                type="button"
+                onClick={p.onCycleSport}
+                className="concept-tap-target rounded-full border border-current/25 px-4 py-2.5 text-sm font-medium"
+              >
+                Cycle Style
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {p.view === 'home' && (
+        <div className="mt-5 space-y-5">
+          <h2 className="display text-4xl leading-none sm:text-6xl">TONIGHT&apos;S FIGHT CAMP</h2>
+          <p className="max-w-lg text-sm opacity-80">
+            Zero cluttered panels: pick your rule set, hit the bell, and track clean voice prompts hands-free.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(['muay-thai', 'boxing', 'mma-striking'] as const).map((art) => (
+              <button
+                key={art}
+                type="button"
+                onClick={() => p.onSelectSport(art)}
+                aria-pressed={p.sport === art}
+                className={`concept-tap-target rounded-full border px-4 py-2 text-sm font-semibold ${
+                  p.sport === art ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'border-current/25'
+                }`}
+              >
+                {martialArtLabel(art)}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => p.onSwitchView('hud')}
+            className="concept-tap-target concept-cta-accent inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+          >
+            <Play size={16} aria-hidden /> Step Into Corner
+          </button>
+        </div>
+      )}
+
+      {p.view === 'stats' && (
+        <div className="mt-5 space-y-4">
+          <h2 className="display text-3xl sm:text-5xl">CAMP SCOREBOARD</h2>
+          <div className="divide-y divide-current/15 border-y border-current/15">
+            {[
+              { name: 'Muay Thai Volume', val: '74m · 18 rounds' },
+              { name: 'Boxing Sharpening', val: '44m · 12 rounds' },
+              { name: 'MMA Striking Mix', val: '24m · 8 rounds' },
+            ].map((row) => (
+              <div key={row.name} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+                <span className="font-medium">{row.name}</span>
+                <span className="font-mono opacity-80">{row.val}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ============================================================================
+   CONCEPT 3: KINETIC FLOW (Thumb-First Mobile Sanctuary / Emil Kowalski)
+   ============================================================================ */
+function KineticStage(p: StageProps) {
+  const ringDash = 264
+  const ringOffset = p.phase === 'work' ? 66 : 198
+
+  return (
+    <div className="concept-kinetic-frame p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--success)]">
+          <Zap size={14} aria-hidden /> KINETIC FLOW · ONE-HAND MODE
+        </span>
+        <span className="font-mono opacity-75">{martialArtLabel(p.sport)}</span>
+      </div>
+
+      {p.view === 'hud' && (
+        <div className="mt-4 space-y-4">
+          {/* Calm Cadence Ring + Tabular Countdown */}
+          <div className="concept-kinetic-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+            <div className="flex items-center gap-4">
+              <svg width="64" height="64" viewBox="0 0 100 100" aria-hidden className="shrink-0">
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="42"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity="0.16"
+                  strokeWidth="8"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="42"
+                  fill="none"
+                  stroke={p.phase === 'work' ? 'var(--success)' : 'var(--accent-2)'}
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={ringDash}
+                  strokeDashoffset={ringOffset}
+                  transform="rotate(-90 50 50)"
+                />
+              </svg>
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.14em] opacity-75">
+                  ROUND 2 OF 5 · {p.phase === 'work' ? 'WORK' : 'BREATHE & RESET'}
+                </p>
+                <p className="font-mono text-4xl font-bold tabular-nums leading-tight sm:text-5xl">
+                  {p.clock}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={p.onTogglePhase}
+              className="concept-tap-target rounded-full border border-current/25 px-4 py-2 text-xs font-semibold"
+            >
+              Switch {p.phase === 'work' ? 'to Rest' : 'to Work'}
+            </button>
+          </div>
+
+          {/* Ultra-legible Combination Focus Surface */}
+          <div className="concept-kinetic-card p-5 text-center sm:p-7">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] opacity-70">
+              LISTEN &amp; STRIKE
+            </p>
+            <p className="display mt-2 text-3xl leading-snug tracking-[0.03em] sm:text-5xl">
+              {p.tokens.join(' · ')}
+            </p>
+            <p className="mx-auto mt-2 max-w-md text-xs opacity-75">{p.sample.cue}</p>
+          </div>
+
+          {/* 56px Thumb-Zone Bottom Deck */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[2fr_1fr_1fr]" role="toolbar" aria-label="Thumb-zone controls">
+            <button
+              type="button"
+              onClick={p.onTogglePause}
+              className="concept-tap-target concept-cta-kinetic col-span-2 flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-base font-bold sm:col-span-1"
+            >
+              {p.paused ? <Play size={20} aria-hidden /> : <Pause size={20} aria-hidden />}
+              {p.paused ? 'Tap to Resume' : 'Tap to Pause'}
+            </button>
+            <button
+              type="button"
+              onClick={p.onCycleSport}
+              className="concept-tap-target concept-kinetic-card flex min-h-14 items-center justify-center gap-1.5 px-3 text-sm font-semibold"
+            >
+              <SkipForward size={17} aria-hidden /> Next Sport
+            </button>
+            <button
+              type="button"
+              onClick={() => p.onSwitchView('stats')}
+              className="concept-tap-target concept-kinetic-card flex min-h-14 items-center justify-center gap-1.5 px-3 text-sm font-semibold"
+            >
+              <SlidersHorizontal size={17} aria-hidden /> Recap
+            </button>
+          </div>
+        </div>
+      )}
+
+      {p.view === 'home' && (
+        <div className="mt-4 space-y-4">
+          <div className="concept-kinetic-card p-5">
+            <h2 className="display text-3xl sm:text-5xl">ZERO-LOOK ROUND START</h2>
+            <p className="mt-1 text-sm opacity-80">
+              Oversized 56px bottom targets keep every primary control beneath your thumb without eye drift.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {(['muay-thai', 'boxing', 'mma-striking'] as const).map((art) => (
+                <button
+                  key={art}
+                  type="button"
+                  onClick={() => p.onSelectSport(art)}
+                  aria-pressed={p.sport === art}
+                  className={`concept-tap-target rounded-2xl border px-4 py-2 text-sm font-semibold ${
+                    p.sport === art ? 'border-[var(--success)] bg-[var(--success)]/15' : 'border-current/20'
+                  }`}
+                >
+                  {martialArtLabel(art)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => p.onSwitchView('hud')}
+            className="concept-tap-target concept-cta-kinetic flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-base font-bold"
+          >
+            <Play size={18} aria-hidden /> Open Sanctuary HUD
+          </button>
+        </div>
+      )}
+
+      {p.view === 'stats' && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="concept-kinetic-card p-4">
+            <p className="inline-flex items-center gap-1.5 text-xs uppercase opacity-75">
+              <Activity size={14} aria-hidden /> Session Streak
+            </p>
+            <p className="display mt-1 text-4xl">6 DAYS</p>
+          </div>
+          <div className="concept-kinetic-card p-4">
+            <p className="text-xs uppercase opacity-75">Local Privacy</p>
+            <p className="mt-1 text-sm font-medium">100% browser IndexedDB · {p.totalCombos} combos offline</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
