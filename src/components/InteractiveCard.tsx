@@ -41,7 +41,11 @@ export function InteractiveCard({
             </div>
           ) : null}
           <div>
-            <h3 className="font-semibold">{title}</h3>
+            {asDiv ? (
+              <h3 className="font-semibold">{title}</h3>
+            ) : (
+              <span className="block font-semibold">{title}</span>
+            )}
             {body ? <p className="mt-1 text-sm text-[var(--text-muted)]">{body}</p> : null}
             {children}
           </div>

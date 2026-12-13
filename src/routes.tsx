@@ -14,6 +14,7 @@ import { DemoPage } from './pages/DemoPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { StatsPage } from './pages/StatsPage'
 import { MorePage } from './pages/MorePage'
+import { PreviewConceptPage } from './pages/PreviewConceptPage'
 
 /** Shared route tree used by production (hash) and integration tests (memory). */
 export const appRoutes: RouteObject[] = [
@@ -70,6 +71,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'stats', element: <StatsPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'more', element: <MorePage /> },
+      { path: 'preview-concept', element: <PreviewConceptPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

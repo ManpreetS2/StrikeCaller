@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { Children, cloneElement, isValidElement, useState, useRef, useId, type ReactElement, type ReactNode } from 'react'
 import { useApp, type StorageIssue } from '../context/useApp'
 import { SafetyNotice } from '../components/SafetyNotice'
 import { ConfirmDialog } from '../components/ConfirmDialog'
@@ -48,9 +48,9 @@ export function SettingsPage() {
   const fieldsetClass = 'm-0 min-w-0 border-0 p-0 disabled:opacity-60'
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
-        <h1 className="display text-5xl">Settings</h1>
+        <h1 className="display text-3xl sm:text-5xl">Settings</h1>
         <p className="mt-2 text-[var(--text-muted)]">
           Preferences stay on this device. No accounts or cloud sync. Privacy-first anonymous site
           analytics. Training data never leaves this browser.
@@ -167,7 +167,7 @@ export function SettingsPage() {
           Spoken combo calls use the browser’s default English voice with a fixed clear rate. Calling style
           (Names / Numbers / Hybrid) still applies.
         </p>
-        <label className="flex items-center gap-3">
+        <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             checked={preferences.speech.spokenCallsEnabled !== false}
@@ -179,7 +179,7 @@ export function SettingsPage() {
           />
           Spoken calls enabled
         </label>
-        <label className="flex items-center gap-3">
+        <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             checked={preferences.speech.captionsEnabled !== false}
@@ -191,7 +191,7 @@ export function SettingsPage() {
           />
           Captions enabled
         </label>
-        <label className="flex items-center gap-3">
+        <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             checked={preferences.sound.bellsEnabled}
@@ -201,7 +201,7 @@ export function SettingsPage() {
           />
           Round bells
         </label>
-        <label className="flex items-center gap-3">
+        <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             checked={preferences.sound.tonesEnabled}
@@ -211,7 +211,7 @@ export function SettingsPage() {
           />
           Countdown tones
         </label>
-        <label className="flex items-center gap-3">
+        <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             checked={preferences.sound.vibrationEnabled}
@@ -235,7 +235,7 @@ export function SettingsPage() {
           phone, browser, and music application. This site cannot directly control Spotify, Apple Music,
           YouTube Music, or another app’s volume.
         </p>
-        <label className="flex items-center gap-3">
+        <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             checked={preferences.speech.musicFriendly}
@@ -512,11 +512,27 @@ export function SettingsPage() {
   )
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  const generatedId = useId().replace(/:/g, '')
+  const onlyChild = Children.count(children) === 1 ? Children.only(children) : null
+  const isControl =
+    isValidElement(onlyChild) &&
+    (onlyChild.type === 'input' || onlyChild.type === 'select' || onlyChild.type === 'textarea')
+  const controlId = isControl
+    ? ((onlyChild as ReactElement<{ id?: string }>).props.id ?? generatedId)
+    : undefined
+  const control =
+    controlId && isValidElement(onlyChild)
+      ? cloneElement(onlyChild as ReactElement<{ id?: string }>, { id: controlId })
+      : children
   return (
     <div className="field">
-      <label>{label}</label>
-      {children}
+      {controlId ? (
+        <label htmlFor={controlId}>{label}</label>
+      ) : (
+        <span className="text-[0.85rem] font-medium text-[var(--text-muted)]">{label}</span>
+      )}
+      {control}
     </div>
   )
 }

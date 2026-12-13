@@ -47,7 +47,7 @@ export function StatsPage() {
     <div className="space-y-8">
       <header>
         <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent-text)]">Local only</p>
-        <h1 className="display mt-2 text-5xl">Training Stats</h1>
+        <h1 className="display mt-2 text-3xl sm:text-5xl">Training Stats</h1>
         <p className="mt-2 max-w-2xl text-[var(--text-muted)]">
           StrikeCaller tracks training activity, not technique quality or accuracy. No accounts, no cloud sync.
         </p>
@@ -338,10 +338,13 @@ function BarChart({
   return (
     <div className="mt-4 space-y-2" role="img" aria-label={`Bar chart in ${unit}`}>
       {items.map((item) => (
-        <div key={item.label} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 text-sm">
-          <span>{item.label}</span>
+        <div
+          key={item.label}
+          className="grid grid-cols-[minmax(4rem,7rem)_minmax(0,1fr)_auto] items-center gap-2 text-sm"
+        >
+          <span className="min-w-0 break-words [overflow-wrap:anywhere]">{item.label}</span>
           <div
-            className="h-3 overflow-hidden rounded bg-[var(--bg-elevated)]"
+            className="h-3 min-w-0 overflow-hidden rounded bg-[var(--bg-elevated)]"
             title={`${item.value} ${unit}${item.secondary ? ` · ${item.secondary}` : ''}`}
           >
             <div
