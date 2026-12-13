@@ -440,10 +440,24 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
               {favorites.includes(ui.currentCombo.id) ? 'Unfavorite' : 'Favorite'}
             </button>
           )}
-          <p className="session-stats text-sm text-[var(--text-muted)]">
-            Combos {ui.combinationsCompleted} · Techniques {ui.techniquesCalled} · Defense {ui.defenseActions} ·
-            Movement {ui.movementActions}
-          </p>
+          <div className="session-stats" aria-label="Session telemetry">
+            <span className="session-stat-pill">
+              <span className="session-stat-label">Combos</span>
+              <span className="session-stat-val">{ui.combinationsCompleted}</span>
+            </span>
+            <span className="session-stat-pill">
+              <span className="session-stat-label">Techniques</span>
+              <span className="session-stat-val">{ui.techniquesCalled}</span>
+            </span>
+            <span className="session-stat-pill">
+              <span className="session-stat-label">Defense</span>
+              <span className="session-stat-val">{ui.defenseActions}</span>
+            </span>
+            <span className="session-stat-pill">
+              <span className="session-stat-label">Movement</span>
+              <span className="session-stat-val">{ui.movementActions}</span>
+            </span>
+          </div>
         </div>
       )}
 
