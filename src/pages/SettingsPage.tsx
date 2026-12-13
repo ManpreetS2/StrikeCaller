@@ -162,7 +162,7 @@ export function SettingsPage() {
       <section className="panel space-y-4 p-5" aria-label="Audio and feedback">
         <fieldset disabled={mutationBusy} className={`space-y-4 ${fieldsetClass}`}>
           <legend className="sr-only">Audio and feedback</legend>
-        <h2 className="text-xl font-semibold">Audio & feedback</h2>
+        <h2 className="section-title text-xl">Audio & feedback</h2>
         <p className="text-sm text-[var(--text-muted)]">
           Spoken combo calls use the browser’s default English voice with a fixed clear rate. Calling style
           (Names / Numbers / Hybrid) still applies.
@@ -229,7 +229,7 @@ export function SettingsPage() {
       <section className="panel space-y-4 p-5" aria-label="Music-friendly audio">
         <fieldset disabled={mutationBusy} className={`space-y-4 ${fieldsetClass}`}>
           <legend className="sr-only">Music-friendly audio</legend>
-        <h2 className="text-xl font-semibold">Music-friendly voice calls</h2>
+        <h2 className="section-title text-xl">Music-friendly voice calls</h2>
         <p className="text-sm text-[var(--text-muted)]">
           StrikeCaller will try to play short coaching calls over your music. Music behavior depends on your
           phone, browser, and music application. This site cannot directly control Spotify, Apple Music,
@@ -260,7 +260,7 @@ export function SettingsPage() {
       <section className="panel p-5" aria-label="Timing multipliers">
         <fieldset disabled={mutationBusy} className={`grid gap-4 md:grid-cols-2 ${fieldsetClass}`}>
           <legend className="sr-only">Timing multipliers</legend>
-        <h2 className="md:col-span-2 text-xl font-semibold">Advanced timing multipliers</h2>
+        <h2 className="section-title md:col-span-2 text-xl">Advanced timing multipliers</h2>
         {(
           [
             ['punch', 'Punch'],
@@ -302,7 +302,7 @@ export function SettingsPage() {
       </section>
 
       <section className="panel space-y-3 p-5" aria-label="Install on phone">
-        <h2 className="text-xl font-semibold">Install on phone</h2>
+        <h2 className="section-title text-xl">Install on phone</h2>
         <p className="text-sm text-[var(--text-muted)]">
           StrikeCaller can be added to your home screen from the browser menu (Add to Home Screen / Install app)
           where supported. No account and no push notifications are required. Normal browser use continues to work
@@ -311,7 +311,7 @@ export function SettingsPage() {
       </section>
 
       <section className="panel space-y-3 p-5" aria-label="Data">
-        <h2 className="text-xl font-semibold">Data</h2>
+        <h2 className="section-title text-xl">Data</h2>
         <p className="text-sm text-[var(--text-muted)]">
           {!historyReady && history.length === 0
             ? 'Loading saved sessions…'
@@ -394,7 +394,7 @@ export function SettingsPage() {
       </section>
 
       <section className="panel space-y-3 p-5" aria-label="Delete all local data">
-        <h2 className="text-xl font-semibold">Delete all local data</h2>
+        <h2 className="section-title text-xl">Delete all local data</h2>
         <p className="text-sm text-[var(--text-muted)]">
           Permanently removes workout history, preferences, favorites, custom combos, and daily drills stored on
           this device. This cannot be undone.
@@ -605,7 +605,7 @@ function MusicCompatibilityTest({ disabled = false }: { disabled?: boolean }) {
 
   return (
     <div className="space-y-3 rounded-lg border border-[var(--border)] p-4">
-      <h3 className="font-semibold">Music Compatibility Test</h3>
+      <h3 className="section-title text-lg">Music Compatibility Test</h3>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--text-muted)]">
         <li>Start music in another application.</li>
         <li>Play three sample calls: Jab, Cross, Rear low kick.</li>

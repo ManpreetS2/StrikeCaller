@@ -73,7 +73,7 @@ export function HomePage() {
   return (
     <div className="space-y-5 sm:space-y-10">
       <section aria-label="Brand">
-        <p className="hidden text-sm font-semibold uppercase tracking-[0.22em] text-[var(--accent-2-text)] min-[361px]:block">
+        <p className="page-eyebrow hidden min-[361px]:block">
           Ready to train · v{APP_VERSION}
         </p>
         <h1 className="display mt-1 text-3xl sm:text-5xl lg:text-7xl">StrikeCaller</h1>
@@ -131,7 +131,7 @@ export function HomePage() {
       <section className="home-hero px-4 py-4 sm:px-8 sm:py-8 lg:px-10" aria-label="Featured workout">
           <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between sm:gap-6">
             <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-2-text)]">
+              <p className="page-eyebrow">
                 Featured workout
               </p>
               <h2 className="display mt-1 text-3xl sm:mt-2 sm:text-6xl lg:text-7xl">{featured.title}</h2>
@@ -158,7 +158,7 @@ export function HomePage() {
       <section aria-label="For you">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-semibold">For you</h2>
+            <h2 className="section-title text-2xl">For you</h2>
             <p className="mt-1 text-sm text-[var(--text-muted)]">Quick starts for {sportLabel}.</p>
           </div>
           <Link to="/train" className="hidden text-sm text-[var(--accent-2-text)] sm:inline">
@@ -185,7 +185,7 @@ export function HomePage() {
 
       <section aria-label="Progress summary">
         <div className="mb-3 flex items-end justify-between gap-3">
-          <h2 className="text-2xl font-semibold">Progress</h2>
+          <h2 className="section-title text-2xl">Progress</h2>
           <Link to="/stats" className="text-sm text-[var(--accent-2-text)]">
             Full stats
           </Link>
@@ -214,19 +214,19 @@ export function HomePage() {
         </div>
         <div className="mt-3 grid gap-3 lg:grid-cols-3">
           <div className="progress-card panel">
-            <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-dim)]">Combinations this week</p>
-            <p className="mt-1 text-xl font-semibold">
+            <p className="metric-label text-xs uppercase text-[var(--text-dim)]">Combinations this week</p>
+            <p className="metric-value mt-1 text-xl font-semibold">
               {historyReady ? weekStats.combinationsCompleted : '—'}
             </p>
           </div>
           <div className="progress-card panel">
-            <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-dim)]">Frequent technique</p>
+            <p className="metric-label text-xs uppercase text-[var(--text-dim)]">Frequent technique</p>
             <p className="mt-1 truncate text-xl font-semibold" title={topTechnique ?? undefined}>
               {historyReady ? (topTechnique ?? '—') : '—'}
             </p>
           </div>
           <div className="progress-card panel">
-            <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-dim)]">Sport breakdown</p>
+            <p className="metric-label text-xs uppercase text-[var(--text-dim)]">Sport breakdown</p>
             {historyReady && sportSplit.length > 0 ? (
               <p className="mt-1 text-sm text-[var(--text)]">
                 {sportSplit
@@ -248,7 +248,7 @@ export function HomePage() {
       </section>
 
       <section aria-label="Secondary tools">
-        <h2 className="mb-3 text-2xl font-semibold">Tools</h2>
+        <h2 className="section-title mb-3 text-2xl">Tools</h2>
         <div className="flex flex-wrap gap-2">
           <Link to="/train" className="btn tool-chip">
             <SlidersHorizontal size={16} aria-hidden />
@@ -288,8 +288,8 @@ function ProgressMetric({
         <MetricVisual kind={kind} size="sm" />
       </div>
       <div className="min-w-0">
-        <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-dim)]">{label}</p>
-        <p className="mt-1 text-xl font-semibold">{value}</p>
+        <p className="metric-label text-xs uppercase text-[var(--text-dim)]">{label}</p>
+        <p className="metric-value mt-1 text-xl font-semibold">{value}</p>
       </div>
     </div>
   )

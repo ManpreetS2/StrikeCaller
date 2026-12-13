@@ -50,7 +50,7 @@ export function DemoPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent-text)]">Guided demo</p>
+        <p className="page-eyebrow">Guided demo</p>
         <h1 className="display mt-2 text-3xl sm:text-5xl">Hear StrikeCaller work</h1>
         <p className="mt-3 text-[var(--text-muted)]">
           A recruiter-friendly 60-second technical round that uses the real combo library, validation rules,

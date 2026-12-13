@@ -241,7 +241,7 @@ export function BuilderPage() {
 
       <section className="panel p-4" aria-label="Current sequence">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">Sequence</h2>
+          <h2 className="section-title text-lg">Sequence</h2>
           <p className="text-sm font-semibold tabular-nums" aria-live="polite">
             {sequence.length} / {MAX_COMBO_LENGTH} techniques
           </p>
@@ -367,7 +367,7 @@ export function BuilderPage() {
 
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">Saved custom combos</h2>
+          <h2 className="section-title text-xl">Saved custom combos</h2>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter saved combos by sport">
             {(
               [

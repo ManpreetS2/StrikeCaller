@@ -44,7 +44,7 @@ export const SessionControlDock = memo(function SessionControlDock({
         ) : (
           <button
             type="button"
-            className="btn session-dock-primary"
+            className="btn session-dock-primary session-dock-pause"
             onClick={onPause}
             aria-label="Pause session"
             disabled={pauseDisabled}

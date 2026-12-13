@@ -120,7 +120,7 @@ export function OnboardingPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <header>
-        <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent-text)]">
+        <p className="page-eyebrow">
           {updating ? 'Update training setup' : 'First run'}
         </p>
         <h1 className="display mt-2 text-3xl sm:text-5xl">
