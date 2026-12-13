@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, memo } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { Link, useBlocker, useLocation, useNavigate } from 'react-router-dom'
 import { Maximize, Minimize } from 'lucide-react'
 import { SessionEngine, type SessionSnapshot } from '../engines/sessionEngine'
@@ -121,6 +121,8 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
   const navigationReleasedRef = useRef(false)
   const navigateOnceRef = useRef(false)
   const endButtonRef = useRef<HTMLButtonElement>(null)
+  const minimalToggleRef = useRef<HTMLButtonElement>(null)
+  const restoreMinimalFocusRef = useRef(false)
   const lastUiKey = useRef('')
   const lastCaptionRef = useRef<string | null>(null)
   const lastTimerAnnounce = useRef('')
@@ -326,12 +328,21 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
   }, [])
 
   const toggleMinimal = useCallback(() => {
+    // The toggle lives in a different container per mode, so React unmounts the focused
+    // button. Restore focus to its replacement instead of letting it fall to <body>.
+    restoreMinimalFocusRef.current = true
     setMinimal((v) => {
       const next = !v
       updatePreferences({ preferMinimalMode: next })
       return next
     })
   }, [updatePreferences])
+
+  useLayoutEffect(() => {
+    if (!restoreMinimalFocusRef.current) return
+    restoreMinimalFocusRef.current = false
+    minimalToggleRef.current?.focus()
+  }, [minimal])
 
   if (finalizing) {
     return (
@@ -449,18 +460,19 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
       {!minimal && (
         <div className="session-secondary">
           <button
+            ref={minimalToggleRef}
             type="button"
             className="btn"
             onClick={toggleMinimal}
             aria-pressed={minimal}
-            aria-label="Enter minimal mode"
+            aria-label="Minimal mode"
           >
             <Minimize size={18} aria-hidden /> Minimal
           </button>
           {ui.currentCombo && (
             <button
               type="button"
-              className="btn"
+              className={`btn ${favorites.includes(ui.currentCombo.id) ? 'chip-active' : ''}`}
               onClick={() => {
                 const id = ui.currentCombo!.id
                 const next = !favorites.includes(id)
@@ -470,7 +482,7 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
               }}
               aria-pressed={favorites.includes(ui.currentCombo.id)}
             >
-              {favorites.includes(ui.currentCombo.id) ? 'Unfavorite' : 'Favorite'}
+              Favorite
             </button>
           )}
           <div className="session-stats" aria-label="Session telemetry">
@@ -497,13 +509,14 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
       {minimal && (
         <div className="session-minimal-tools">
           <button
+            ref={minimalToggleRef}
             type="button"
-            className="btn"
+            className="btn chip-active"
             onClick={toggleMinimal}
             aria-pressed={minimal}
-            aria-label="Exit minimal mode"
+            aria-label="Minimal mode"
           >
-            <Maximize size={18} aria-hidden /> Exit minimal
+            <Maximize size={18} aria-hidden /> Minimal
           </button>
         </div>
       )}

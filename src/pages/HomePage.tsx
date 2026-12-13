@@ -161,7 +161,7 @@ export function HomePage() {
             <h2 className="section-title text-2xl">For you</h2>
             <p className="mt-1 text-sm text-[var(--text-muted)]">Quick starts for {sportLabel}.</p>
           </div>
-          <Link to="/train" className="hidden text-sm text-[var(--accent-2-text)] sm:inline">
+          <Link to="/train" className="hidden min-h-11 items-center text-sm text-[var(--accent-2-text)] sm:inline-flex">
             Customize
           </Link>
         </div>
@@ -186,7 +186,7 @@ export function HomePage() {
       <section aria-label="Progress summary">
         <div className="mb-3 flex items-end justify-between gap-3">
           <h2 className="section-title text-2xl">Progress</h2>
-          <Link to="/stats" className="text-sm text-[var(--accent-2-text)]">
+          <Link to="/stats" className="inline-flex min-h-11 items-center text-sm text-[var(--accent-2-text)]">
             Full stats
           </Link>
         </div>

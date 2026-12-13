@@ -8,9 +8,9 @@ export function SafetyNotice({ compact = false }: { compact?: boolean }) {
     >
       <div className="mb-2 flex items-center gap-2 text-[var(--warning)]">
         <AlertTriangle size={18} aria-hidden />
-        <h2 id="safety-heading" className="text-sm font-semibold tracking-wide text-[var(--text)]">
+        <p id="safety-heading" className="page-eyebrow">
           Train responsibly
-        </h2>
+        </p>
       </div>
       {compact ? (
         <p className="text-sm text-[var(--text-muted)]">

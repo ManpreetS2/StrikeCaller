@@ -194,7 +194,7 @@ export function ConfirmDialog({
       aria-busy={confirmDisabled || cancelDisabled || undefined}
     >
       <div ref={panelRef} className="panel dialog-scroll max-w-md space-y-4 p-5" tabIndex={-1}>
-        <h2 id={titleId} className="text-xl font-semibold">
+        <h2 id={titleId} className="section-title text-2xl">
           {title}
         </h2>
         <div className="text-sm text-[var(--text-muted)]">{children}</div>

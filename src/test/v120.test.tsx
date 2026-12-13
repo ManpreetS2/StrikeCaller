@@ -286,7 +286,7 @@ describe('v1.2.0 visual polish', () => {
     expect(screen.getByLabelText(/skip combination/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/repeat combination/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/end session/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/enter minimal mode|exit minimal mode/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^minimal mode$/i)).toBeInTheDocument()
 
     const skip = screen.getByLabelText(/skip combination/i)
     // early countdown may disable skip

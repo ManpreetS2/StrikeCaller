@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   Moon,
@@ -28,6 +29,18 @@ function isMoreRoute(pathname: string): boolean {
   return MORE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
 }
 
+/**
+ * HashRouter treats `#main` as a route change (to `/main`), so the skip link must not
+ * follow its href. Move focus and scroll to the main landmark instead, keeping the route.
+ */
+function skipToMain(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault()
+  const main = document.getElementById('main')
+  if (!main) return
+  main.focus({ preventScroll: true })
+  main.scrollIntoView({ block: 'start' })
+}
+
 export function AppLayout() {
   const { preferences, setTheme, storageIssue, storageWarningVisible, dismissStorageIssue } = useApp()
   const location = useLocation()
@@ -36,12 +49,12 @@ export function AppLayout() {
 
   return (
     <div className={`app-shell ${sessionActive ? 'session-active' : ''}`}>
-      <a href="#main" className="skip-link">
+      <a href="#main" className="skip-link" onClick={skipToMain}>
         Skip to content
       </a>
       <header className="app-header sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-1.5 px-2.5 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:gap-3 sm:px-4 sm:py-3">
-          <Link to="/" className="flex min-w-0 items-center gap-1.5 sm:gap-2" aria-label="StrikeCaller home">
+          <Link to="/" className="flex min-h-11 min-w-0 items-center gap-1.5 sm:gap-2" aria-label="StrikeCaller home">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-text)] sm:h-9 sm:w-9">
               <Dumbbell aria-hidden size={18} />
             </span>
@@ -87,7 +100,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main id="main" className="app-main mx-auto max-w-6xl px-4 py-6 pb-28 md:pb-10">
+      <main id="main" tabIndex={-1} className="app-main mx-auto max-w-6xl px-4 py-6 pb-28 focus:outline-none md:pb-10">
         {!sessionActive && storageWarningVisible && storageIssue ? (
           <div
             role="alert"
@@ -105,7 +118,7 @@ export function AppLayout() {
             </div>
             <button
               type="button"
-              className="btn btn-ghost shrink-0 !px-2 !py-1"
+              className="btn btn-ghost shrink-0 !min-w-[44px] !px-2 !py-1"
               onClick={dismissStorageIssue}
               aria-label="Dismiss storage warning"
             >
