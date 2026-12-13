@@ -819,7 +819,7 @@ textarea {
 }
 
 .session-timer-warn-30 .session-timer-clock {
-  color: var(--warning);
+  color: var(--accent-2-text);
 }
 
 .session-timer-warn-10 {
@@ -847,7 +847,7 @@ textarea {
 }
 
 .session-timer-rest .session-timer-clock {
-  color: var(--success);
+  color: var(--accent-text);
 }
 
 .session-timer-paused {
