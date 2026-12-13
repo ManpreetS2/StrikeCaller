@@ -23,7 +23,7 @@ export function MorePage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--accent-2-text)]">Tools</p>
+        <p className="page-eyebrow">Tools</p>
         <h1 className="display mt-1 text-3xl sm:text-5xl">More</h1>
         <p className="mt-2 max-w-xl text-[var(--text-muted)]">
           Daily, Builder, Stats, and Settings stay here so training stays one tap away.
@@ -38,7 +38,7 @@ export function MorePage() {
                 <Icon size={18} />
               </span>
               <span>
-                <h2 className="text-lg font-semibold text-[var(--text)]">{title}</h2>
+                <h2 className="section-title text-lg text-[var(--text)]">{title}</h2>
                 <p className="mt-1 text-sm text-[var(--text-muted)]">{body}</p>
               </span>
             </div>
@@ -55,7 +55,7 @@ export function MorePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]">
               UI/UX Concept Studio
             </p>
-            <h2 className="mt-1 text-base font-semibold text-[var(--text)]">
+            <h2 className="section-title mt-1 text-base text-[var(--text)]">
               Design Concept Exploration (3 Directions)
             </h2>
             <p className="mt-0.5 text-sm text-[var(--text-muted)]">

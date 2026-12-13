@@ -46,7 +46,7 @@ export function StatsPage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent-text)]">Local only</p>
+        <p className="page-eyebrow">Local only</p>
         <h1 className="display mt-2 text-3xl sm:text-5xl">Training Stats</h1>
         <p className="mt-2 max-w-2xl text-[var(--text-muted)]">
           StrikeCaller tracks training activity, not technique quality or accuracy. No accounts, no cloud sync.
@@ -96,7 +96,7 @@ export function StatsPage() {
           <div className="icon-well" aria-hidden>
             <MetricVisual kind="empty" size="lg" />
           </div>
-          <h2 className="text-2xl font-semibold">No sessions in this range</h2>
+          <h2 className="section-title text-2xl">No sessions in this range</h2>
           <p className="mt-2 text-[var(--text-muted)]">
             Complete a Quick Start or Customize Workout session to populate stats.
           </p>
@@ -128,7 +128,7 @@ export function StatsPage() {
 
           <section className="grid gap-4 lg:grid-cols-2" aria-labelledby="activity-heading">
             <div className="panel p-5">
-              <h2 id="activity-heading" className="text-xl font-semibold">
+              <h2 id="activity-heading" className="section-title text-xl">
                 Weekly activity
               </h2>
               <p className="sr-only">
@@ -145,7 +145,7 @@ export function StatsPage() {
               />
             </div>
             <div className="panel p-5">
-              <h2 className="text-xl font-semibold">Training breakdown</h2>
+              <h2 className="section-title text-xl">Training breakdown</h2>
               <p className="sr-only">
                 {stats.sportBreakdownMs
                   .map((s) => `${s.martialArt} ${formatDuration(s.ms)}`)
@@ -159,7 +159,7 @@ export function StatsPage() {
                 }))}
                 unit="min"
               />
-              <h3 className="mt-6 text-lg font-semibold">Mode breakdown</h3>
+              <h3 className="section-title mt-6 text-lg">Mode breakdown</h3>
               <ul className="mt-2 space-y-1 text-sm">
                 {stats.modeBreakdown.map((m) => (
                   <li key={m.mode} className="flex justify-between gap-3">
@@ -173,7 +173,7 @@ export function StatsPage() {
 
           <section className="grid gap-4 lg:grid-cols-2">
             <div className="panel p-5">
-              <h2 className="text-xl font-semibold">Technique activity</h2>
+              <h2 className="section-title text-xl">Technique activity</h2>
               <p className="mt-1 text-sm text-[var(--text-dim)]">Activity tracking only — not quality scoring.</p>
               <p className="mt-3 text-sm">
                 Most called: <strong>{stats.mostCalledTechniqueName ?? '—'}</strong>
@@ -197,13 +197,13 @@ export function StatsPage() {
               />
             </div>
             <div className="panel p-5">
-              <h2 className="text-xl font-semibold">Combo activity</h2>
+              <h2 className="section-title text-xl">Combo activity</h2>
               <p className="mt-3 text-sm">Muay Thai combos completed: {stats.muayThaiCombos}</p>
               <p className="text-sm">Boxing combos completed: {stats.boxingCombos}</p>
               <p className="text-sm">MMA Striking combos completed: {stats.mmaStrikingCombos}</p>
               <p className="text-sm">Custom combos completed: {stats.customCombosCompleted}</p>
               <p className="text-sm">Favorites saved: {favorites.length}</p>
-              <h3 className="mt-4 font-semibold">Most practiced</h3>
+              <h3 className="section-title text-lg mt-4">Most practiced</h3>
               <ul className="mt-2 space-y-1 text-sm">
                 {stats.mostPracticedCombos.map((c) => (
                   <li key={c.id}>
@@ -212,7 +212,7 @@ export function StatsPage() {
                 ))}
                 {!stats.mostPracticedCombos.length && <li className="text-[var(--text-dim)]">No combo IDs recorded yet.</li>}
               </ul>
-              <h3 className="mt-4 font-semibold">Recently practiced</h3>
+              <h3 className="section-title text-lg mt-4">Recently practiced</h3>
               <ul className="mt-2 space-y-1 text-sm">
                 {stats.recentCombos.map((c) => (
                   <li key={c.id}>{c.title}</li>
@@ -222,7 +222,7 @@ export function StatsPage() {
           </section>
 
           <section className="panel p-5">
-            <h2 className="text-xl font-semibold">Personal records</h2>
+            <h2 className="section-title text-xl">Personal records</h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm">
               <li className="flex items-start gap-2">
                 <span aria-hidden>
@@ -246,7 +246,7 @@ export function StatsPage() {
           </section>
 
           <section className="panel p-5">
-            <h2 className="text-xl font-semibold">Milestones</h2>
+            <h2 className="section-title text-xl">Milestones</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
               {MILESTONES.map((m) => {
                 const unlocked = stats.milestones.find((u) => u.id === m.id)
@@ -314,8 +314,8 @@ function StatCard({
         <MetricVisual kind={kind} size="sm" />
       </div>
       <div>
-        <p className="text-xs uppercase tracking-[0.16em] text-[var(--text-dim)]">{label}</p>
-        <p className="mt-2 text-2xl font-semibold" aria-hidden={value != null}>
+        <p className="metric-label text-xs uppercase text-[var(--text-dim)]">{label}</p>
+        <p className="metric-value mt-2 text-2xl font-semibold" aria-hidden={value != null}>
           {display}
         </p>
         {value != null ? <span className="sr-only">{finalForSr}</span> : null}

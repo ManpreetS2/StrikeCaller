@@ -117,7 +117,7 @@ export function LearnPage() {
       />
 
       <section className="panel space-y-3 p-5">
-        <h2 className="text-xl font-semibold">Step-by-step</h2>
+        <h2 className="section-title text-xl">Step-by-step</h2>
         <p className="text-2xl font-semibold text-[var(--accent-text)]">{technique.name}</p>
         <p className="text-sm text-[var(--text-muted)]">{technique.coachingCue}</p>
         {technique.safetyNote && <p className="text-sm text-[var(--warning)]">{technique.safetyNote}</p>}

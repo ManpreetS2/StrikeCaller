@@ -167,7 +167,7 @@ export function SummaryPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent-text)]">
+        <p className="page-eyebrow">
           {summary.cancelled ? 'Session ended early' : 'Session complete'}
         </p>
         <h1 className="display mt-2 text-3xl sm:text-5xl">Summary</h1>
@@ -191,7 +191,7 @@ export function SummaryPage() {
       </div>
 
       <section className="panel p-5">
-        <h2 className="mb-3 text-xl font-semibold">Most frequent techniques</h2>
+        <h2 className="section-title mb-3 text-xl">Most frequent techniques</h2>
         {topTechniques.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)]">No techniques recorded.</p>
         ) : (
@@ -235,8 +235,8 @@ export function SummaryPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="panel p-4">
-      <p className="text-xs uppercase tracking-[0.16em] text-[var(--text-dim)]">{label}</p>
-      <p className="mt-1 text-2xl font-semibold capitalize">{value}</p>
+      <p className="metric-label text-xs uppercase text-[var(--text-dim)]">{label}</p>
+      <p className="metric-value mt-1 text-2xl font-semibold capitalize">{value}</p>
     </div>
   )
 }

@@ -296,7 +296,7 @@ export function TrainPage() {
       </header>
 
       <section aria-labelledby="art-heading">
-        <h2 id="art-heading" className="mb-3 text-xl font-semibold">
+        <h2 id="art-heading" className="section-title mb-3 text-xl">
           Martial art
         </h2>
         <div
@@ -324,7 +324,7 @@ export function TrainPage() {
       </section>
 
       <section aria-labelledby="mode-heading">
-        <h2 id="mode-heading" className="mb-3 text-xl font-semibold">
+        <h2 id="mode-heading" className="section-title mb-3 text-xl">
           Training mode
         </h2>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" role="radiogroup" aria-label="Training mode">

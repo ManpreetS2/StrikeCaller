@@ -4,54 +4,61 @@
 
 :root {
   color-scheme: dark;
-  --bg: #050507;
-  --bg-elevated: #101014;
-  --bg-panel: #14141a;
-  --bg-hover: #1c1c24;
-  --border: #2a2a33;
-  --border-strong: #3d3d4a;
-  --text: #f4f4f5;
-  --text-muted: #a1a1aa;
-  --text-dim: #8b8b94;
-  --accent: #e11d48;
-  --accent-soft: rgba(225, 29, 72, 0.16);
-  --accent-text: #fb7185;
-  --accent-2: #3b9eff;
-  --accent-2-soft: rgba(59, 158, 255, 0.14);
-  --accent-2-text: #7dd3fc;
+  accent-color: var(--accent);
+  --bg: #050a09;
+  --bg-elevated: #0b1412;
+  --bg-panel: #0f1b18;
+  --bg-hover: #162723;
+  --border: #1e3530;
+  --border-strong: #2d4d46;
+  --text: #f1f7f5;
+  --text-muted: #9eb5ae;
+  --text-dim: #839d95;
+  --accent: #34d399;
+  --accent-on: #041d15;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --accent-text: #6ee7b7;
+  --accent-2: #fbbf24;
+  --accent-2-soft: rgba(251, 191, 36, 0.14);
+  --accent-2-text: #fcd34d;
+  --danger: #e11d48;
+  --danger-text: #fb7185;
   --success: #34d399;
   --warning: #fbbf24;
-  --focus: #fda4af;
-  --grain-opacity: 0.04;
+  --focus: #6ee7b7;
+  --grain-opacity: 0.035;
   --font-display: "Bebas Neue", Impact, Haettenschweiler, sans-serif;
   --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --radius: 10px;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --radius: 16px;
+  --shadow: 0 20px 54px rgba(0, 0, 0, 0.48);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #ece7df;
-  --bg-elevated: #f7f3ec;
-  --bg-panel: #fffdf8;
-  --bg-hover: #e7e0d4;
-  --border: #d4cbc0;
-  --border-strong: #b7aa9a;
-  --text: #1c1917;
-  --text-muted: #57534e;
-  --text-dim: #655f58;
-  --accent: #be123c;
-  --accent-soft: rgba(190, 18, 60, 0.12);
-  --accent-text: #9f1239;
-  --accent-2: #2563eb;
-  --accent-2-soft: rgba(37, 99, 235, 0.12);
-  --accent-2-text: #1d4ed8;
+  --bg: #edf1ee;
+  --bg-elevated: #f5f8f6;
+  --bg-panel: #fcfdfb;
+  --bg-hover: #e1e9e4;
+  --border: #c5d1ca;
+  --border-strong: #9fb2a7;
+  --text: #101916;
+  --text-muted: #42534d;
+  --text-dim: #50635c;
+  --accent: #047857;
+  --accent-on: #ffffff;
+  --accent-soft: rgba(4, 120, 87, 0.11);
+  --accent-text: #065f46;
+  --accent-2: #b45309;
+  --accent-2-soft: rgba(180, 83, 9, 0.11);
+  --accent-2-text: #92400e;
+  --danger: #be123c;
+  --danger-text: #9f1239;
   --success: #047857;
   --warning: #b45309;
-  --focus: #be123c;
-  --grain-opacity: 0.03;
-  --shadow: 0 16px 40px rgba(28, 25, 23, 0.12);
+  --focus: #047857;
+  --grain-opacity: 0.025;
+  --shadow: 0 16px 40px rgba(16, 25, 22, 0.1);
 }
 
 *,
@@ -85,7 +92,7 @@ body {
   padding: 0.6rem 1rem;
   border-radius: var(--radius);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
   font-weight: 600;
   text-decoration: none;
 }
@@ -124,17 +131,22 @@ h3,
   line-height: 0.95;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+/* Element resets live in @layer base so Tailwind v4 utilities (text-*, font-*)
+   on links and form controls win. Headings above stay unlayered on purpose:
+   Bebas Neue ships one weight, so font-weight: 400 must beat font-* utilities. */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 }
 
 :focus-visible {
@@ -160,17 +172,17 @@ textarea {
 .app-shell {
   min-height: 100dvh;
   background:
-    radial-gradient(1100px 560px at 88% -12%, rgba(59, 158, 255, 0.12), transparent 55%),
-    radial-gradient(900px 480px at 8% 0%, rgba(225, 29, 72, 0.1), transparent 50%),
-    radial-gradient(800px 400px at 50% 110%, rgba(63, 63, 70, 0.28), transparent 55%),
+    radial-gradient(1100px 560px at 88% -12%, rgba(251, 191, 36, 0.08), transparent 55%),
+    radial-gradient(960px 500px at 10% -4%, rgba(52, 211, 153, 0.13), transparent 52%),
+    radial-gradient(800px 420px at 50% 110%, rgba(16, 48, 40, 0.36), transparent 58%),
     var(--bg);
 }
 
 [data-theme="light"] .app-shell {
   background:
-    radial-gradient(1000px 500px at 88% -8%, rgba(37, 99, 235, 0.08), transparent 50%),
-    radial-gradient(900px 420px at 8% 0%, rgba(190, 18, 60, 0.08), transparent 48%),
-    linear-gradient(180deg, #f3efe7 0%, var(--bg) 40%);
+    radial-gradient(1000px 500px at 88% -8%, rgba(180, 83, 9, 0.07), transparent 50%),
+    radial-gradient(900px 420px at 8% 0%, rgba(4, 120, 87, 0.09), transparent 48%),
+    linear-gradient(180deg, #f3f7f4 0%, var(--bg) 42%);
 }
 
 .panel {
@@ -211,8 +223,8 @@ textarea {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: white;
-  font-weight: 600;
+  color: var(--accent-on);
+  font-weight: 700;
 }
 
 .btn-primary:hover {
@@ -225,8 +237,8 @@ textarea {
 
 .btn-danger {
   background: transparent;
-  border-color: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--danger);
+  color: var(--danger-text);
 }
 
 .field {
@@ -241,7 +253,7 @@ textarea {
   font-weight: 500;
 }
 
-.field input,
+.field input:not([type="range"]):not([type="checkbox"]),
 .field select,
 .field textarea {
   min-height: 44px;
@@ -296,7 +308,7 @@ textarea {
 
 .technique-active {
   color: var(--accent-text);
-  text-shadow: 0 0 24px rgba(225, 29, 72, 0.25);
+  text-shadow: 0 0 24px rgba(52, 211, 153, 0.28);
 }
 
 @keyframes pulse-soft {
@@ -321,12 +333,12 @@ textarea {
   --motion-step: 200ms;
   --motion-expand: 220ms;
   --elevation: 0 8px 22px rgba(0, 0, 0, 0.28);
-  --elevation-selected: 0 10px 28px rgba(225, 29, 72, 0.18);
+  --elevation-selected: 0 10px 28px rgba(52, 211, 153, 0.2);
 }
 
 [data-theme='light'] {
-  --elevation: 0 8px 20px rgba(28, 25, 23, 0.1);
-  --elevation-selected: 0 10px 24px rgba(190, 18, 60, 0.14);
+  --elevation: 0 8px 20px rgba(16, 25, 22, 0.09);
+  --elevation-selected: 0 10px 24px rgba(4, 120, 87, 0.16);
 }
 
 .dim-icon {
@@ -602,26 +614,26 @@ textarea {
   position: relative;
   overflow: hidden;
   min-height: 0;
-  border-radius: 22px;
-  border: 1px solid color-mix(in srgb, var(--accent-2) 22%, var(--border));
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
   background:
-    radial-gradient(90% 80% at 100% 0%, rgba(59, 158, 255, 0.18), transparent 55%),
-    radial-gradient(80% 90% at 0% 110%, rgba(225, 29, 72, 0.2), transparent 52%),
-    linear-gradient(165deg, #16161f 0%, #0b0b10 100%);
+    radial-gradient(90% 80% at 100% 0%, rgba(251, 191, 36, 0.14), transparent 55%),
+    radial-gradient(80% 90% at 0% 110%, rgba(52, 211, 153, 0.2), transparent 54%),
+    linear-gradient(165deg, #0e1e1a 0%, #070e0c 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 24px 60px rgba(0, 0, 0, 0.4);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 60px rgba(0, 0, 0, 0.44);
 }
 
 [data-theme="light"] .home-hero {
   background:
-    radial-gradient(90% 80% at 100% 0%, rgba(37, 99, 235, 0.12), transparent 55%),
-    radial-gradient(80% 90% at 0% 110%, rgba(190, 18, 60, 0.12), transparent 52%),
-    linear-gradient(165deg, #fffdf8 0%, #ece7df 100%);
+    radial-gradient(90% 80% at 100% 0%, rgba(180, 83, 9, 0.1), transparent 55%),
+    radial-gradient(80% 90% at 0% 110%, rgba(4, 120, 87, 0.14), transparent 54%),
+    linear-gradient(165deg, #fdfefb 0%, #e4eee8 100%);
   color: var(--text);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 24px 60px rgba(28, 25, 23, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 24px 60px rgba(16, 25, 22, 0.1);
 }
 
 .home-hero-cta {
@@ -764,11 +776,12 @@ textarea {
 
 .session-timer {
   text-align: right;
-  min-width: 7.5rem;
-  padding: 0.45rem 0.7rem;
-  border-radius: 12px;
+  min-width: 8rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 14px;
   border: 2px solid var(--border-strong);
   background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .session-timer-label {
@@ -776,45 +789,56 @@ textarea {
   font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: var(--text-muted);
 }
 
 .session-timer-clock {
-  margin: 0.1rem 0 0;
-  font-size: clamp(1.8rem, 8vw, 2.75rem);
+  margin: 0.12rem 0 0;
+  font-size: clamp(2rem, 8.5vw, 3.1rem);
   font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
 .session-timer-countdown {
-  border-color: var(--border-strong);
+  border-color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 10%, var(--bg-elevated));
+}
+
+.session-timer-countdown .session-timer-clock {
+  color: var(--accent-2-text);
 }
 
 .session-timer-work {
-  border-color: var(--border-strong);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-elevated));
+}
+
+.session-timer-work .session-timer-clock {
+  color: var(--accent-text);
 }
 
 .session-timer-warn-30 {
   border-color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 12%, var(--bg-elevated));
+  background: color-mix(in srgb, var(--warning) 14%, var(--bg-elevated));
 }
 
 .session-timer-warn-30 .session-timer-clock {
-  color: var(--warning);
+  color: var(--accent-2-text);
 }
 
 .session-timer-warn-10 {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, var(--bg-elevated));
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--bg-elevated));
 }
 
 .session-timer-warn-10 .session-timer-clock {
-  color: var(--accent-text);
+  color: var(--danger-text);
 }
 
 .session-timer-warn-10 .session-timer-label {
-  color: var(--accent-text);
+  color: var(--danger-text);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -829,7 +853,7 @@ textarea {
 }
 
 .session-timer-rest .session-timer-clock {
-  color: var(--success);
+  color: var(--accent-text);
 }
 
 .session-timer-paused {
@@ -849,7 +873,11 @@ textarea {
   justify-content: center;
   text-align: center;
   min-height: clamp(9rem, 34dvh, 20rem);
-  padding: 1rem 0.85rem;
+  padding: 1.2rem 1rem;
+  border-radius: 22px;
+  background:
+    radial-gradient(80% 70% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
+    color-mix(in srgb, var(--bg-panel) 94%, transparent);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -1210,6 +1238,325 @@ textarea {
   .pulse-soft,
   .session-timer-warn-10 {
     animation: none !important;
+  }
+}
+
+/* —— Kinetic Flow + Tactical Chrono: shared page hierarchy ——
+   These classes only set type properties (never display/margin/color on
+   headings) so they layer cleanly over the Tailwind utilities already on
+   each element. Unlayered rules win over @layer utilities. */
+
+.page-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-2-text);
+}
+
+.page-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem;
+  height: 2px;
+  margin-right: 0.55rem;
+  border-radius: 2px;
+  background: currentColor;
+  vertical-align: middle;
+  opacity: 0.85;
+}
+
+/* Bebas Neue ships one weight; stop the browser faking bold on section titles. */
+.section-title {
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+}
+
+.metric-label {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+}
+
+.metric-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* —— Active session: round badge, chrono track, next chip, dock clarity —— */
+
+.session-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+}
+
+.session-round-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 50%, transparent);
+  background: var(--accent-2-soft);
+  color: var(--accent-2-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+.session-timer {
+  position: relative;
+  overflow: hidden;
+}
+
+.session-timer-track {
+  display: block;
+  height: 4px;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  overflow: hidden;
+}
+
+.session-timer-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 260ms linear, background-color 200ms ease;
+}
+
+.session-timer-countdown .session-timer-fill,
+.session-timer-warn-30 .session-timer-fill {
+  background: var(--warning);
+}
+
+.session-timer-warn-10 .session-timer-fill {
+  background: var(--danger);
+}
+
+.session-timer-rest .session-timer-fill {
+  background: var(--success);
+}
+
+.session-timer-paused .session-timer-fill {
+  background: var(--text-dim);
+}
+
+.session-call-next {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.1rem 0.45rem;
+  max-width: 100%;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elevated) 85%, transparent);
+}
+
+.session-call-next-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-2-text);
+}
+
+.session-call-next-label {
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.session-dock::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent) 70%, transparent) 30%,
+    color-mix(in srgb, var(--accent-2) 70%, transparent) 70%,
+    transparent
+  );
+}
+
+.session-dock-pause {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border-strong));
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-elevated));
+  color: var(--accent-text);
+}
+
+.session-dock-pause:hover {
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-elevated));
+}
+
+.session-dock-btn {
+  font-weight: 600;
+}
+
+.session-dock-end {
+  font-weight: 600;
+}
+
+/* Keep dock glyphs whole; at 320px let the buttons trim padding instead. */
+.session-dock svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 359px) {
+  .session-dock {
+    padding-inline: 0.5rem;
+  }
+
+  .session-dock-inner {
+    gap: 0.35rem;
+  }
+
+  .session-dock-primary,
+  .session-dock-end {
+    gap: 0.35rem;
+    padding-inline: 0.6rem;
+  }
+
+  .session-dock-end {
+    min-width: 0;
+    margin-left: 0;
+  }
+}
+
+/* Short phones in portrait (iPhone SE 320×568, 375×667): fit call + path + dock without scrolling. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .session-shell {
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .session-phase {
+    font-size: clamp(1.5rem, 7vw, 2.2rem);
+  }
+
+  .session-timer {
+    min-width: 6.75rem;
+    padding: 0.4rem 0.65rem;
+  }
+
+  .session-timer-clock {
+    font-size: clamp(1.8rem, 8vw, 2.6rem);
+  }
+
+  .session-call {
+    min-height: clamp(7.5rem, 27dvh, 14rem);
+    padding: 0.75rem;
+  }
+
+  .session-call-text {
+    margin-top: 0.35rem;
+    font-size: clamp(1.9rem, 10vw, 3.4rem);
+  }
+
+  .session-call-next {
+    margin-top: 0.45rem;
+  }
+
+  .session-combo-mobile {
+    max-height: 22dvh;
+  }
+
+  .combo-path {
+    padding: 0.5rem 0.7rem;
+  }
+
+  .combo-path-title {
+    margin-bottom: 0.3rem;
+  }
+
+  .session-secondary {
+    gap: 0.4rem;
+  }
+
+  .session-stat-pill {
+    padding: 0.25rem 0.55rem;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 700px) and (min-width: 360px) {
+  .session-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .session-stat-pill {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 0.25rem 0.3rem;
+  }
+
+  .session-stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* Phone landscape: keep phase left and a compact timer right (no full-width stretch). */
+@media (max-height: 480px) and (orientation: landscape) {
+  .session-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .session-timer {
+    min-width: 9rem;
+    padding: 0.35rem 0.7rem;
+  }
+
+  .session-timer-clock {
+    font-size: clamp(1.7rem, 9vh, 2.4rem);
+  }
+
+  .session-timer-track {
+    margin-top: 0.3rem;
+  }
+
+  .session-phase {
+    font-size: clamp(1.5rem, 8vh, 2.2rem);
+  }
+
+  .session-call-next {
+    margin-top: 0.3rem;
+    padding-block: 0.15rem;
+  }
+}
+
+/* Wide screens: keep the call glanceable instead of stretching edge to edge. */
+@media (min-width: 1024px) {
+  .session-shell {
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  .session-call {
+    min-height: clamp(14rem, 40dvh, 24rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-timer-fill {
+    transition: none !important;
   }
 }
 

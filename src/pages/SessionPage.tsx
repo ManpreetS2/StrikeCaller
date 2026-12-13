@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, memo } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useCallback, memo } from 'react'
 import { Link, useBlocker, useLocation, useNavigate } from 'react-router-dom'
 import { Maximize, Minimize } from 'lucide-react'
 import { SessionEngine, type SessionSnapshot } from '../engines/sessionEngine'
@@ -8,11 +8,15 @@ import { CompactComboPath } from '../components/CompactComboPath'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { SessionControlDock } from '../components/SessionControlDock'
 import { SessionTimer } from '../components/SessionTimer'
-import { resolveTimerState } from '../components/sessionTimerState'
+import {
+  resolvePhaseTotalMs,
+  resolveTimerState,
+  resolveTotalRounds,
+} from '../components/sessionTimerState'
 import { primeTrainingAudio } from '../utils/primeAudio'
 import { emptyDailyDrill, parseDailyDrillKey } from '../utils/dailyDrill'
 import { parseSessionStartState, type SessionStartState } from '../utils/sessionStart'
-import type { SessionSummary } from '../types'
+import type { SessionPhase, SessionSummary } from '../types'
 
 type SessionUi = Omit<SessionSnapshot, 'timeRemainingMs'>
 
@@ -62,7 +66,12 @@ const CallPanel = memo(function CallPanel({
       >
         {captionsEnabled !== false ? caption || '—' : '·'}
       </p>
-      {showNext && nextLabel ? <p className="session-call-next">Next: {nextLabel}</p> : null}
+      {showNext && nextLabel ? (
+        <p className="session-call-next">
+          <span className="session-call-next-tag">Next:</span>{' '}
+          <span className="session-call-next-label">{nextLabel}</span>
+        </p>
+      ) : null}
       {!speechSupported && (
         <p className="mt-2 max-w-md text-sm text-[var(--warning)]" role="status">
           Speech synthesis is unavailable in this browser. Follow the on-screen captions and audio tones.
@@ -112,6 +121,8 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
   const navigationReleasedRef = useRef(false)
   const navigateOnceRef = useRef(false)
   const endButtonRef = useRef<HTMLButtonElement>(null)
+  const minimalToggleRef = useRef<HTMLButtonElement>(null)
+  const restoreMinimalFocusRef = useRef(false)
   const lastUiKey = useRef('')
   const lastCaptionRef = useRef<string | null>(null)
   const lastTimerAnnounce = useRef('')
@@ -127,6 +138,9 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
   const [callFlash, setCallFlash] = useState(false)
   const [showWakeTip, setShowWakeTip] = useState(false)
   const [timerAnnounce, setTimerAnnounce] = useState(false)
+  // Display-only: remember the last running phase so the timer track survives a pause.
+  const [lastRunningPhase, setLastRunningPhase] = useState<SessionPhase | null>(null)
+  if (ui && ui.phase !== 'paused' && ui.phase !== lastRunningPhase) setLastRunningPhase(ui.phase)
 
   const hasMeaningfulProgress = Boolean(
     ui &&
@@ -314,12 +328,21 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
   }, [])
 
   const toggleMinimal = useCallback(() => {
+    // The toggle lives in a different container per mode, so React unmounts the focused
+    // button. Restore focus to its replacement instead of letting it fall to <body>.
+    restoreMinimalFocusRef.current = true
     setMinimal((v) => {
       const next = !v
       updatePreferences({ preferMinimalMode: next })
       return next
     })
   }, [updatePreferences])
+
+  useLayoutEffect(() => {
+    if (!restoreMinimalFocusRef.current) return
+    restoreMinimalFocusRef.current = false
+    minimalToggleRef.current?.focus()
+  }, [minimal])
 
   if (finalizing) {
     return (
@@ -356,14 +379,30 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
             ? 'Interrupted'
             : 'Paused'
           : `Round ${ui.round}`
+  const totalRounds = resolveTotalRounds(config)
+  const showRoundBadge = totalRounds > 1 && ui.round > 0
+  const trackPhase = ui.phase === 'paused' ? lastRunningPhase : ui.phase
+  const phaseTotalMs = trackPhase ? resolvePhaseTotalMs(trackPhase, config) : null
 
   return (
     <div className={`session-shell ${minimal ? 'session-minimal' : ''}`}>
       <header className="session-top">
         <div>
-          <p className="session-meta">
-            {config.mode} · {config.stance} · {config.pace}
-          </p>
+          <div className="session-meta-row">
+            {showRoundBadge ? (
+              <span className="session-round-badge mono tabular-nums">
+                <span aria-hidden>
+                  R{Math.min(ui.round, totalRounds)}/{totalRounds}
+                </span>
+                <span className="sr-only">
+                  Round {Math.min(ui.round, totalRounds)} of {totalRounds}
+                </span>
+              </span>
+            ) : null}
+            <p className="session-meta">
+              {config.mode} · {config.stance} · {config.pace}
+            </p>
+          </div>
           <h1 className="session-phase">{phaseTitle}</h1>
           {ui.interrupted && (
             <p className="session-interrupt" role="status">
@@ -376,7 +415,12 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
             </p>
           ) : null}
         </div>
-        <SessionTimer timeRemainingMs={timerMs} state={timerState} announce={timerAnnounce} />
+        <SessionTimer
+          timeRemainingMs={timerMs}
+          state={timerState}
+          announce={timerAnnounce}
+          totalMs={phaseTotalMs}
+        />
       </header>
 
       <CallPanel
@@ -416,18 +460,19 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
       {!minimal && (
         <div className="session-secondary">
           <button
+            ref={minimalToggleRef}
             type="button"
             className="btn"
             onClick={toggleMinimal}
             aria-pressed={minimal}
-            aria-label="Enter minimal mode"
+            aria-label="Minimal mode"
           >
             <Minimize size={18} aria-hidden /> Minimal
           </button>
           {ui.currentCombo && (
             <button
               type="button"
-              className="btn"
+              className={`btn ${favorites.includes(ui.currentCombo.id) ? 'chip-active' : ''}`}
               onClick={() => {
                 const id = ui.currentCombo!.id
                 const next = !favorites.includes(id)
@@ -437,7 +482,7 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
               }}
               aria-pressed={favorites.includes(ui.currentCombo.id)}
             >
-              {favorites.includes(ui.currentCombo.id) ? 'Unfavorite' : 'Favorite'}
+              Favorite
             </button>
           )}
           <div className="session-stats" aria-label="Session telemetry">
@@ -464,13 +509,14 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
       {minimal && (
         <div className="session-minimal-tools">
           <button
+            ref={minimalToggleRef}
             type="button"
-            className="btn"
+            className="btn chip-active"
             onClick={toggleMinimal}
             aria-pressed={minimal}
-            aria-label="Exit minimal mode"
+            aria-label="Minimal mode"
           >
-            <Maximize size={18} aria-hidden /> Exit minimal
+            <Maximize size={18} aria-hidden /> Minimal
           </button>
         </div>
       )}
