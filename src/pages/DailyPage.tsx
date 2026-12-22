@@ -143,9 +143,9 @@ export function DailyPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <h1 className="display text-5xl">Daily Drill</h1>
+        <h1 className="display text-3xl sm:text-5xl">Daily Drill</h1>
         <p className="mt-2 max-w-2xl text-[var(--text-muted)]">
           One focused {martialArtLabel(martialArt)} combination. Complete Slow, then Normal,
           then Fight Pace.
@@ -214,7 +214,7 @@ function PhaseCard({
       aria-disabled={locked}
       title={locked && lockReason ? lockReason : undefined}
     >
-      <h2 className="font-semibold">{title}</h2>
+      <span className="block font-semibold">{title}</span>
       <p className="mt-1 text-sm text-[var(--text-muted)]">
         {done ? 'Completed' : locked && lockReason ? lockReason : 'Tap to start'}
       </p>

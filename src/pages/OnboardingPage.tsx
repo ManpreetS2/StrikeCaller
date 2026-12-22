@@ -123,7 +123,7 @@ export function OnboardingPage() {
         <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent-text)]">
           {updating ? 'Update training setup' : 'First run'}
         </p>
-        <h1 className="display mt-2 text-5xl">
+        <h1 className="display mt-2 text-3xl sm:text-5xl">
           {updating ? 'Update your setup' : 'Four quick choices'}
         </h1>
         <p className="mt-2 text-[var(--text-muted)]">
@@ -145,7 +145,11 @@ export function OnboardingPage() {
         ))}
       </div>
 
-      <section className="panel space-y-4 p-5" aria-live="polite">
+      <p className="sr-only" role="status">
+        Step {step + 1} of {STEPS.length}: {STEPS[step]}
+      </p>
+
+      <section className="panel space-y-4 p-5">
         <div key={step} className="onboarding-step-enter space-y-4">
           {step === 0 && (
             <Choice

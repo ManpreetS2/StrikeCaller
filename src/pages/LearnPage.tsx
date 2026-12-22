@@ -75,9 +75,9 @@ export function LearnPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <h1 className="display text-5xl">Learn Mode</h1>
+        <h1 className="display text-3xl sm:text-5xl">Learn Mode</h1>
         <p className="mt-2 max-w-2xl text-[var(--text-muted)]">
           Study one combination, practice each technique, then gradually increase pace.
         </p>

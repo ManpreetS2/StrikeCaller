@@ -89,7 +89,7 @@ export function HomePage() {
             <button
               key={art}
               type="button"
-              className={`btn !min-h-9 !shrink-0 !px-3 !text-sm sm:!min-h-10 sm:!px-4 sm:!text-base ${
+              className={`btn !shrink-0 !px-3 !text-sm sm:!px-4 sm:!text-base ${
                 preferences.martialArt === art ? 'chip-active' : 'btn-ghost'
               }`}
               aria-label={martialArtLabel(art)}
@@ -119,7 +119,7 @@ export function HomePage() {
             </span>
             <button
               type="button"
-              className="btn btn-ghost !min-h-9 !px-2.5 !py-1"
+              className="btn btn-ghost !px-2.5 !py-1"
               onClick={trainAgain}
             >
               Train again <ArrowRight size={14} aria-hidden />
@@ -176,7 +176,7 @@ export function HomePage() {
               <div className="icon-well !h-11 !w-11" aria-hidden>
                 <PresetVisual id={preset.id} size="sm" />
               </div>
-              <h3 className="mt-3 font-semibold">{preset.title}</h3>
+              <span className="mt-3 block font-semibold">{preset.title}</span>
               <p className="mt-1 text-sm text-[var(--text-muted)]">{preset.body}</p>
             </button>
           ))}

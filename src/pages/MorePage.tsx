@@ -24,7 +24,7 @@ export function MorePage() {
     <div className="space-y-8">
       <header>
         <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--accent-2-text)]">Tools</p>
-        <h1 className="display mt-1 text-5xl">More</h1>
+        <h1 className="display mt-1 text-3xl sm:text-5xl">More</h1>
         <p className="mt-2 max-w-xl text-[var(--text-muted)]">
           Daily, Builder, Stats, and Settings stay here so training stays one tap away.
         </p>
@@ -44,6 +44,26 @@ export function MorePage() {
             </div>
           </Link>
         ))}
+      </section>
+
+      <section aria-label="Design preview">
+        <Link
+          to="/preview-concept"
+          className="interactive-card panel flex items-center justify-between gap-3 border-[var(--accent)]/40 p-4 no-underline"
+        >
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]">
+              UI/UX Concept Studio
+            </p>
+            <h2 className="mt-1 text-base font-semibold text-[var(--text)]">
+              Design Concept Exploration (3 Directions)
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--text-muted)]">
+              Compare Tactical Chrono, Corner Nights, and Kinetic Flow in dark &amp; light themes.
+            </p>
+          </div>
+          <span className="btn btn-secondary shrink-0">Open Preview</span>
+        </Link>
       </section>
     </div>
   )
