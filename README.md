@@ -243,7 +243,15 @@ npm run preview
 
 `npm run verify:release` is the local equivalent of the production lint / typecheck / test / Pages gates (E2E is a separate `npm run test:e2e` / CI job).
 
-Requirements: Node.js 20+ (22 LTS recommended) and a modern browser.
+Before the first `npm run test:e2e`, install the Playwright browsers:
+
+```bash
+npx playwright install --with-deps chromium firefox webkit
+```
+
+`npm run preview` serves the output of `npm run build`. After `build:pages` or `verify:release`, use `npm run preview:pages` and open `/StrikeCaller/`.
+
+Requirements: Node.js 22.22.2+ (22 LTS), 24.15+, or 26+, and a modern browser. `npm test` fails on Node 20.
 
 ## Deployment
 
