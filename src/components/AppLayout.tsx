@@ -36,7 +36,15 @@ export function AppLayout() {
 
   return (
     <div className={`app-shell ${sessionActive ? 'session-active' : ''}`}>
-      <a href="#main" className="skip-link">
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={(event) => {
+          // The app routes on the URL hash, so following "#main" would leave the page.
+          event.preventDefault()
+          document.getElementById('main')?.focus()
+        }}
+      >
         Skip to content
       </a>
       <header className="app-header sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
@@ -85,7 +93,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main id="main" className="app-main mx-auto max-w-6xl px-4 py-6 pb-28 md:pb-10">
+      <main id="main" tabIndex={-1} className="app-main mx-auto max-w-6xl px-4 py-6 pb-28 md:pb-10">
         {!sessionActive && storageWarningVisible && storageIssue ? (
           <div
             role="alert"

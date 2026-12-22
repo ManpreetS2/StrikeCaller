@@ -185,6 +185,15 @@ function resolveComboSport(comboId: string, session: SessionSummary): MartialArt
   return isMartialArt(session.martialArt) ? session.martialArt : 'muay-thai'
 }
 
+/**
+ * A combo the athlete built. It still counts toward its sport; this feeds the separate custom total.
+ * Saved combos carry their sport, so the sport lookup above never reports them as custom.
+ */
+function isCustomCombo(comboId: string, session: SessionSummary): boolean {
+  if (comboId.startsWith('custom-')) return true
+  return Boolean(session.comboSnapshots?.find((c) => c.id === comboId)?.tags?.includes('custom'))
+}
+
 function comboTitle(comboId: string, history: SessionSummary[]): string {
   const curated = COMBO_MAP[comboId]
   if (curated) return curated.title
@@ -239,8 +248,8 @@ export function computeTrainingStats(
         const sport = resolveComboSport(id, h)
         if (sport === 'boxing') boxingCombos += 1
         else if (sport === 'mma-striking') mmaStrikingCombos += 1
-        else if (sport === 'custom') customCombosCompleted += 1
-        else muayThaiCombos += 1
+        else if (sport === 'muay-thai') muayThaiCombos += 1
+        if (isCustomCombo(id, h)) customCombosCompleted += 1
       }
     } else {
       if (h.martialArt === 'boxing') boxingCombos += h.combinationsCompleted
