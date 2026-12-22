@@ -313,7 +313,18 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
     finalizeRef.current(true)
   }, [])
 
+  const minimalToggleRef = useRef<HTMLButtonElement>(null)
+  const refocusMinimalToggleRef = useRef(false)
+
+  // Enter and Exit minimal are different buttons; without this, using one drops keyboard focus.
+  useEffect(() => {
+    if (!refocusMinimalToggleRef.current) return
+    refocusMinimalToggleRef.current = false
+    minimalToggleRef.current?.focus()
+  }, [minimal])
+
   const toggleMinimal = useCallback(() => {
+    refocusMinimalToggleRef.current = true
     setMinimal((v) => {
       const next = !v
       updatePreferences({ preferMinimalMode: next })
@@ -416,6 +427,7 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
       {!minimal && (
         <div className="session-secondary">
           <button
+            ref={minimalToggleRef}
             type="button"
             className="btn"
             onClick={toggleMinimal}
@@ -450,6 +462,7 @@ function ActiveSessionPage({ start }: { start: SessionStartState }) {
       {minimal && (
         <div className="session-minimal-tools">
           <button
+            ref={minimalToggleRef}
             type="button"
             className="btn"
             onClick={toggleMinimal}

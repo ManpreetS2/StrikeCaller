@@ -135,4 +135,17 @@ describe('minimal session Next preview', () => {
     expect(document.querySelector('.session-call-next')).not.toBeInTheDocument()
     expect(screen.queryByText(/^Next:/i)).not.toBeInTheDocument()
   }, 20000)
+
+  it('keeps keyboard focus on the Minimal toggle when entering and leaving minimal mode', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    seedCompletedOnboarding(false)
+    renderSession(silentConfig({ minimalMode: false }))
+    await waitFor(() => expect(screen.getByRole('toolbar', { name: /session controls/i })).toBeInTheDocument())
+    await vi.advanceTimersByTimeAsync(8000)
+    screen.getByRole('button', { name: /enter minimal mode/i }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: /exit minimal mode/i })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: /enter minimal mode/i })).toHaveFocus()
+  }, 20000)
 })

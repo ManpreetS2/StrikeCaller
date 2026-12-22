@@ -612,6 +612,15 @@ textarea {
     0 24px 60px rgba(0, 0, 0, 0.4);
 }
 
+/* The featured card stays dark in both themes, so its text keeps the dark-theme colours. */
+[data-theme="light"] .home-hero {
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --text-dim: #8b8b94;
+  --accent-2-text: #7dd3fc;
+  color: var(--text);
+}
+
 .home-hero-cta {
   min-height: 3.25rem;
   width: 100%;
